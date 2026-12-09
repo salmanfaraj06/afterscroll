@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ff4a1c" />
+    <title>Afterscroll 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Instrument+Sans:wght@400..700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+    <main class="shell">
+      <button class="nav nav-prev" aria-label="Previous">&larr;</button>
+      <div class="stage" id="stage" tabindex="0" aria-live="polite">
+        <div class="bars" id="bars"></div>
+        <div class="top">
+          <span class="brand">Afterscroll<sup>26</sup></span>
+          <button class="pause" id="pause" aria-label="Pause">II</button>
+        </div>
+        <div class="slides" id="slides"><p class="boot">Developing your year&hellip;</p></div>
+        <div class="grain" aria-hidden="true"></div>
+      </div>
+      <button class="nav nav-next" aria-label="Next">&rarr;</button>
+    </main>
+    <p class="hint">Tap or use &larr; &rarr;. Hold to pause.</p>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
