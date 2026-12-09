@@ -11,25 +11,35 @@ export function demoYear() {
   const hourShape = [5, 3, 1.4, 0.6, 0.15, 0.2, 0.8, 2.2, 3, 3.2, 3.4, 3.6, 4.4, 4, 3.6, 3.8, 4.2, 4.8, 5.4, 6.2, 6.8, 7.4, 8.2, 7];
   const hourly = hourShape.map((v, h) => ({ h, all: Math.round(v * 420 + r() * 120), dms: Math.round(v * 210), likes: Math.round(v * 130) }));
   const monthShape = [1.1, 0.9, 1, 1.05, 1.2, 1.45, 1.7, 1.55, 1.1, 1, 0.95, 1.3];
-  const monthly = monthShape.map((v, k) => ({ m: MONTHS[k], likes: Math.round(v * 610), dms: Math.round(v * 1040), stories: Math.round(v * 9), saved: Math.round(v * 52), all: Math.round(v * 1711) }));
-  const dmDaily = Array.from({ length: days }, (_, k) => Math.max(0, Math.round((20 + 30 * monthShape[Math.floor(k / 30.5)]) * (0.4 + r() * 1.3) - (r() < 0.04 ? 60 : 0))));
-  const sent = 5210, got = 7270;
+  // everything below is derived, so the totals always agree with their breakdowns
+  const dmDaily = Array.from({ length: days }, (_, k) => Math.max(0, Math.round((12 + 18 * monthShape[Math.floor(k / 30.5)]) * (0.4 + r() * 1.3) - (r() < 0.04 ? 40 : 0))));
+  const monthOf = (k) => new Date(Date.UTC(year, 0, 1 + k)).getUTCMonth();
+  const storyMonths = [9, 6, 8, 10, 14, 18, 24, 19, 11, 9, 8, 18];
+  const monthly = monthShape.map((v, k) => {
+    const likes = Math.round(v * 610), dms = dmDaily.reduce((a, n, d) => a + (monthOf(d) === k ? n : 0), 0), saved = Math.round(v * 52);
+    return { m: MONTHS[k], likes, dms, stories: storyMonths[k], saved, all: likes + dms + storyMonths[k] + saved };
+  });
+  const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+  const likes = sum(monthly.map((m) => m.likes)), dmTotal = sum(dmDaily);
+  const sent = Math.round(dmTotal * 0.42), got = dmTotal - sent;
+  const peakDay = dmDaily.indexOf(Math.max(...dmDaily));
+  const iso = (k) => new Date(Date.UTC(year, 0, 1 + k)).toISOString().slice(0, 10);
   return {
     demo: true,
     year, tz: 'UTC', days, partialLast: false,
     profile: { username: 'afterscroll.demo', name: 'Demo', bio: '', avatar: null, followers: 612, following: 804, closeFriends: 14, newFollows: 96, newFollowers: 71 },
     totals: {
-      likes: 9420, reelsLiked: 6880, postsLiked: 2540, watched: 1890, saved: 640, storyViews: 4120,
+      likes, reelsLiked: Math.round(likes * 0.73), postsLiked: likes - Math.round(likes * 0.73), watched: 1890, saved: sum(monthly.map((m) => m.saved)), storyViews: 4120,
       storyLikes: 310, emojiReactions: 48, polls: 21, quizzes: 3, comments: 186, likedComments: 240,
-      postsSeen: 1200, adsSeen: 760, linksOpened: 44, stories: 154, posts: 9,
-      dmSent: sent, dmReceived: got, dmTotal: sent + got, reelsSent: 1180, reelsReceived: 2360, threads: 64,
-      voiceNotes: 120, photosSent: 210, laughs: 1900, lateNightSent: 820, activeDays: 361,
+      postsSeen: 1200, adsSeen: 760, linksOpened: 44, stories: sum(storyMonths), posts: 9, musicSaved: 3, searches: 5,
+      dmSent: sent, dmReceived: got, dmTotal, reelsSent: Math.round(sent * 0.2), reelsReceived: 2360, threads: 64,
+      voiceNotes: 120, photosSent: 210, laughs: 1900, lateNightSent: Math.round(sent * 0.16), activeDays: dmDaily.filter(Boolean).length,
     },
     monthly, hourly,
     weekday: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, k) => ({ d, n: 2000 + k * 140 })),
     windows: { storyViews: { from: 'Dec 01', days: 30 }, adsSeen: { from: 'Dec 18', days: 12 } },
-    peakHour: 22, quietHour: 4, nightShare: 0.34, allEvents: hourly.reduce((a, b) => a + b.all, 0),
-    busiestDay: { date: `${year}-07-14`, n: 412 }, busiestDmDay: { date: `${year}-07-14`, n: 318 },
+    peakHour: 22, quietHour: 4, nightShare: [22, 23, 0, 1, 2, 3].reduce((a, h) => a + hourly[h].all, 0) / hourly.reduce((a, b) => a + b.all, 0), allEvents: hourly.reduce((a, b) => a + b.all, 0),
+    busiestDay: { date: iso(peakDay), n: dmDaily[peakDay] + 40 }, busiestDmDay: { date: iso(peakDay), n: dmDaily[peakDay] },
     dmDaily,
     creators: {
       liked: [['latenight.recipes', 84], ['the.daily.sketch', 61], ['softfocus.club', 55], ['tiny.flat.plants', 47], ['citywalks.archive', 39], ['monday.memes.co', 31]].map(([handle, count]) => ({ handle, count })),
@@ -56,7 +66,7 @@ export function demoYear() {
     words: [['literally', 312], ['tonight', 240], ['honestly', 198], ['coming', 170], ['tomorrow', 151]].map(([w, count]) => ({ w, count })),
     firstMessage: { month: 0, day: 1, time: '00:04', weekday: 'Wednesday', text: 'HAPPY NEW YEAR 🎆' },
     camera: { back: 96, front: 41 },
-    storyMonths: [9, 6, 8, 10, 14, 18, 24, 19, 11, 9, 8, 18],
+    storyMonths,
     searches: ['pasta al limone', 'lisbon in october', 'how to repot a monstera', 'running shoes flat feet', 'kerning'],
     music: [['Late Bloom', 'The Paper Lanterns'], ['Afterglow Drive', 'Mira Vale'], ['Sundays', 'Northbound Choir']].map(([title, artist]) => ({ title, artist })),
     adCategories: ['Frequent travellers', 'Home cooks', 'Running', 'Interior design', 'Coffee', 'Early technology adopters', 'Online shoppers', 'Podcasts'],

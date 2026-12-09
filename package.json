@@ -7,7 +7,10 @@
     "dev": "vite --port 5180",
     "build": "vite build",
     "preview": "vite preview --port 5181",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "edge": "node scripts/edge.mjs",
+    "audit": "node scripts/audit.mjs",
+    "population": "node scripts/population.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

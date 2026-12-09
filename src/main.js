@@ -3,7 +3,7 @@
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/instrument-sans/index.css';
 import './style.css';
-import { zipSource, fileSource, readDroppedEntries } from './ingest/source.js';
+import { zipSource, fileSource, readDroppedEntries, makeSource } from './ingest/source.js';
 import { load, years as yearsOf, defaultYear, summarize, attachMedia } from './ingest/extract.js';
 import { derive, storyFor, fmt, esc } from './slides.js';
 import { play } from './player.js';
@@ -89,7 +89,7 @@ function progressUI() {
   };
 }
 
-async function open({ files, items }) {
+async function open({ files, items, source }) {
   cleanup();
   $('err').hidden = true;
   show('work');
@@ -98,7 +98,8 @@ async function open({ files, items }) {
     step('open');
     let src;
     const zips = (files || []).filter((f) => /\.zip$/i.test(f.name) || /zip/.test(f.type));
-    if (zips.length) {
+    if (source) src = source;
+    else if (zips.length) {
       try { src = await zipSource(zips); } catch (e) { console.error(e); return fail('zip'); }
     } else {
       src = fileSource(items || files.map((file) => ({ path: file.name, file })));
@@ -211,7 +212,15 @@ function cleanup() {
 // deep links for trying things out: ?demo, ?demo&s=<card id>
 const q = new URLSearchParams(location.search);
 if (q.has('demo')) startDemo(q.get('s'));
+else if (import.meta.env.DEV && q.has('persona')) openPersona(q.get('persona'));
 else show('landing');
 
+// dev only: open one of the fake extremes from src/dev/personas.js (?persona=long-names)
+async function openPersona(id) {
+  const [{ fakeExport }, { PERSONAS }] = await Promise.all([import('./dev/fakeExport.js'), import('./dev/personas.js')]);
+  const files = fakeExport(PERSONAS[id] || {});
+  await open({ source: makeSource(files, [...files.keys()].slice(0, 1)) });
+}
+
 // local testing hook: feed files in without the picker
-if (import.meta.env.DEV) window.__afterscrollApp = { open, startDemo, startStory, ids: () => storyFor(D).map((s) => s.id), get D() { return D; } };
+if (import.meta.env.DEV) window.__afterscrollApp = { open, openPersona, startDemo, startStory, ids: () => storyFor(D).map((s) => s.id), get D() { return D; } };

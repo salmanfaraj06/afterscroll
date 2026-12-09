@@ -160,7 +160,8 @@ export async function load(src, progress = () => {}) {
       raw[key] = paths.length ? await src.json(paths[0]) : null;
     } else {
       const items = [];
-      for (const p of paths) items.push(...asList(await src.json(p)));
+      // a loop, not push(...list): spreading a 300k-record file overflows the call stack
+      for (const p of paths) for (const x of asList(await src.json(p))) items.push(x);
       raw[key] = items;
     }
     await tick();
@@ -266,7 +267,8 @@ export function summarize(raw, { year, tz }) {
     if (fullYear) for (const x of items) stamp(tsOf(x), kind);
     else if (items.length) {
       const ts = items.map(tsOf);
-      const first = Math.min(...ts), last = Math.max(...ts);
+      let first = Infinity, last = -Infinity;
+      for (const v of ts) { if (v < first) first = v; if (v > last) last = v; }
       const c = clock(first);
       windows[kind] = { from: `${MONTHS[c.mo]} ${pad(c.d)}`, days: Math.max(1, Math.round((last - first) / 864e5)) };
     }
@@ -389,8 +391,9 @@ export function summarize(raw, { year, tz }) {
   threads.sort((a, b) => b.total - a.total);
 
   // discovery and the ad profile
-  const searches = (raw.searches || []).filter((x) => !tsOf(x) || inYear(tsOf(x))).map((x) => smd(x, 'Search') || lv(x, 'Search') || fix(Object.values(x?.string_map_data || {})[0]?.value || '')).filter(Boolean);
-  const music = (raw.savedMusic || []).filter((x) => inYear(tsOf(x))).map((x) => ({ title: lv(x, 'Title'), artist: lv(x, 'Artist').replace(/;/g, ', ') })).filter((x) => x.title);
+  const newest = (a, b) => tsOf(b) - tsOf(a);
+  const searches = (raw.searches || []).filter((x) => !tsOf(x) || inYear(tsOf(x))).sort(newest).map((x) => smd(x, 'Search') || lv(x, 'Search') || fix(Object.values(x?.string_map_data || {})[0]?.value || '')).filter(Boolean);
+  const music = (raw.savedMusic || []).filter((x) => inYear(tsOf(x))).sort(newest).map((x) => ({ title: lv(x, 'Title'), artist: lv(x, 'Artist').replace(/;/g, ', ') })).filter((x) => x.title);
   const adCategories = [...new Set(vecValues(raw.adCategories))];
   const places = [...new Set(vecValues(raw.places))];
   const links = (raw.links || []).filter((x) => inYear(tsOf(x)));
@@ -416,7 +419,7 @@ export function summarize(raw, { year, tz }) {
   const lastDay = Math.max(-1, ...[...daily.keys()].map((k) => { const [y, mo, d] = k.split('-').map(Number); return dayIndex(y, mo - 1, d); }));
   const days = current ? Math.min(yearLen, Math.max(dayIndex(ex.y, ex.mo, ex.d), lastDay + 1, 1)) : yearLen;
   const dmDaily = [];
-  if (dmDay.size) for (let k = 0; k < days; k++) {
+  for (let k = 0; k < days; k++) { // always one entry per day, even with no messages
     const d = new Date(Date.UTC(year, 0, 1 + k));
     dmDaily.push(dmDay.get(`${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`) || 0);
   }
@@ -446,7 +449,7 @@ export function summarize(raw, { year, tz }) {
       storyLikes: storyLikes.length, emojiReactions: emojiReacts.length, polls: polls.length,
       quizzes: quizzes.length, comments: comments.length, likedComments: likedComments.length,
       postsSeen: postsViewed.length, adsSeen: adsViewed.length, linksOpened: links.length,
-      stories: myStories.length, posts: posts.length,
+      stories: myStories.length, posts: posts.length, musicSaved: music.length, searches: searches.length,
       dmSent, dmReceived: dmRecv, dmTotal: dmSent + dmRecv,
       reelsSent: reelsOut, reelsReceived: reelsIn, threads: threads.length,
       voiceNotes, photosSent, laughs, lateNightSent: lateNight, activeDays: daily.size,

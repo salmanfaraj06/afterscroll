@@ -39,7 +39,22 @@ Exports differ by account age, region, settings and the month Instagram generate
 - **Short logs.** Instagram keeps only a few weeks of *stories viewed*, *videos watched*, *posts seen* and *ads seen*. Those logs are kept out of the time charts, the copy says how long each window is, and any yearly figure built from one is marked as an estimate.
 - **Cards only when the data supports them.** Every card declares what it needs. With no messages, no posts or no photos, those cards drop out or switch to a text version, and the wording adapts to the numbers (a group chat as your top thread, a year with silent days, a handful of posts against hundreds).
 
-`npm run check -- <unzipped export folder> [year] [time zone]` runs the same extractor in Node and prints the summary, for testing against real exports.
+## Your type
+
+The type card is written by a small engine in `src/persona.js`, in the browser, with no AI.
+
+1. **Measure.** About 22 signals: who you talk to (group chats, one person, how much of the talking you do, reels you forward), what you make (stories, posts, comments), how you consume (likes, saves, stories watched, one creator you keep coming back to, new followers, new follows, posting nothing at all) and when you're on (late nights, early mornings, weekends, one month, every day, in bursts, now and then). Each becomes a level, `log2(value / bar)`, where `bar` is the line for "clearly a lot". Levels are weighted by how much data backs them, and logs keep one huge number from drowning the rest.
+2. **Name.** Your strongest behaviour is the noun and the next most distinctive thing is the adjective: *The Group-Chat Storyteller*, *The Night-Owl Reel Dealer*, *The Double-Tapping Ghost*. When nothing about your timing stands out, the adjective comes from your peak hour.
+3. **Write.** A sentence built from your own numbers and names, then a "tension" line when two habits pull against each other ("19 group chats, but one person above all"), and three stamps showing the evidence.
+
+The bars are a judgement of "a lot", not statistics about other people, so the copy never compares you to anyone.
+
+## Testing every kind of export
+
+- `npm run check -- <unzipped export folder> [year] [time zone]` runs the extractor on a real export and prints the summary.
+- `npm run audit -- <folder> [year] [time zone]` (or `-- --demo`) checks that every total agrees with its breakdowns and that every card's numbers match what it lists.
+- `npm run edge` builds about 40 fake exports in Instagram's real file format (no posts, 2 posts, 500 posts, nothing at all, a million likes, one friend, only group chats, a one-week export, very long names, non-Latin names and more), runs each through the real extractor and every card, and checks wording, numbers and plurals. Open one in the dev server with `?persona=<id>`; the list is in `src/dev/personas.js`.
+- `npm run population` runs 300 random people and reports how varied the types are (last run: 102 different names, the most common held by 7%).
 
 ## Code map
 
