@@ -84,7 +84,7 @@ export const slides = [
       <div class="cover-veil"></div>
       <div class="grow"></div>
       <div class="cover-body">
-        <div class="who" data-a>${avatar(D)}@${esc(D.profile.username || 'you')}${D.demo ? '<span class="demo-tag">Demo, fictional data</span>' : ''}</div>
+        <div class="who" data-a>${avatar(D)}@${esc(D.profile.username || 'you')}</div>
         <h1>${stretch('Afterscroll', 'cover-title')}<span class="reveal"><span class="cover-year">’${count(D.year % 100)}</span></span></h1>
         <p class="p" data-a>${D.days >= 360 ? `What ${D.year} on Instagram left behind` : `What ${D.days} days of Instagram left behind`}, rebuilt from your own data.</p>
         <span class="cta" data-a>Tap to begin <i>&rarr;</i></span>

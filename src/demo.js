@@ -1,5 +1,5 @@
 // A made-up year for the demo button: same shape as summarize() returns.
-// Every name and handle here is fictional. No photos, so it also shows the no-image fallbacks.
+// The person, names and handles are fictional; the photos are free stock photos (public/demo/CREDITS.md).
 
 const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -27,7 +27,7 @@ export function demoYear() {
   return {
     demo: true,
     year, tz: 'UTC', days, partialLast: false,
-    profile: { username: 'afterscroll.demo', name: 'Demo', bio: '', avatar: null, followers: 612, following: 804, closeFriends: 14, newFollows: 96, newFollowers: 71 },
+    profile: { username: 'lena.marlow', name: 'Lena Marlow', bio: '', avatar: '/demo/avatar.jpg', followers: 612, following: 804, closeFriends: 14, newFollows: 96, newFollowers: 71 },
     totals: {
       likes, reelsLiked: Math.round(likes * 0.73), postsLiked: likes - Math.round(likes * 0.73), watched: 1890, saved: sum(monthly.map((m) => m.saved)), storyViews: 4120,
       storyLikes: 310, emojiReactions: 48, polls: 21, quizzes: 3, comments: 186, likedComments: 240,
@@ -72,7 +72,19 @@ export function demoYear() {
     adCategories: ['Frequent travellers', 'Home cooks', 'Running', 'Interior design', 'Coffee', 'Early technology adopters', 'Online shoppers', 'Podcasts'],
     places: ['Lisbon', 'Porto'],
     linkDomains: [],
-    storyMedia: [],
-    posts: [{ date: 'Jul 14', caption: 'summer, mostly on a balcony', count: 6, images: [] }, { date: 'Oct 02', caption: 'lisbon, again', count: 4, images: [] }].concat(Array.from({ length: 7 }, () => ({ date: 'Mar 03', caption: '', count: 1, images: [] }))),
+    storyMedia: [['story1', 'Jan 12'], ['story10', 'Feb 03'], ['story3', 'Apr 19'], ['story2', 'May 30'], ['story7', 'Jun 14'], ['story5', 'Jul 06'], ['story8', 'Jul 22'], ['story6', 'Aug 15'], ['story9', 'Sep 07'], ['story4', 'Oct 26']]
+      .map(([f, date]) => ({ uri: f, src: `/demo/${f}.jpg`, date })),
+    // oldest first, like the extractor returns them
+    posts: [
+      ['Jan 19', 'new year, same coffee order', 1, ['story10']],
+      ['Feb 22', 'first real run since november', 2, ['story3']],
+      ['Mar 30', 'spring, apparently', 1, ['story2']],
+      ['Apr 27', 'the flat, minus the flat', 3, ['story5']],
+      ['May 18', 'found my new reading spot', 2, ['post4']],
+      ['Jun 21', 'summer, mostly on a balcony', 6, ['post1', 'story1']],
+      ['Aug 30', 'canal days', 3, ['post5']],
+      ['Oct 02', 'lisbon, again', 4, ['post2', 'story6']],
+      ['Nov 16', 'pasta al limone, attempt #4', 1, ['post3']],
+    ].map(([date, caption, count, imgs]) => ({ date, caption, count, images: imgs.map((f) => `/demo/${f}.jpg`) })),
   };
 }
