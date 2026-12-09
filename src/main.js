@@ -28,7 +28,7 @@ function show(name) {
 
 // ---------- landing ----------
 const ERRORS = {
-  html: 'This export is in <b>HTML</b>. Request a new one with the format set to <b>JSON</b> and drop that here.',
+  html: "This export is in <b>HTML</b>, which is Instagram's default. Make a new one: <b>Export your information → Create export</b>, set <b>Format → JSON</b>, then <b>Start export</b>. Everything else can stay the same.",
   empty: "There's no Instagram data in that file. Make sure it's the zip Instagram emailed you.",
   unknown: "That doesn't look like an Instagram export. Look for a zip named like <b>instagram-yourname-2026-…</b>.",
   thin: "There isn't enough activity in this export to tell a story. An export with the date range set to <b>All time</b> works best.",

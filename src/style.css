@@ -462,3 +462,16 @@ body.dragging .dropveil{opacity:1}
 .person.long{font-size:clamp(34px,12cqw,64px)}
 .person.xlong{font-size:clamp(24px,8cqw,40px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .person.xlong .reveal{display:inline}
+
+/* export steps: exact taps and the settings that matter */
+.how-sub{margin-top:14px;max-width:46ch;font:500 18px/1.45 var(--text);opacity:.8}
+.taps{margin:0;padding-left:1.3em;display:grid;gap:8px;font:500 15.5px/1.4 var(--text)}
+.taps li::marker{font-weight:800}
+.taps .aka{opacity:.65;font-size:.92em}
+.step .must{display:grid;gap:8px;margin-top:4px}
+.step .must ul{margin:0;padding-left:1.1em;display:grid;gap:6px;font:500 14.5px/1.4 var(--text)}
+.step .must-h,.step .must-f{font-size:14.5px}
+.step .must-f{opacity:.75}
+.step .direct{font-size:14.5px;margin-top:auto}
+.step .direct a{color:inherit;font-weight:700;text-decoration-thickness:2px;text-underline-offset:3px}
+.step-list{align-items:start}

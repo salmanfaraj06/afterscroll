@@ -65,24 +65,41 @@
 
       <section class="steps" aria-labelledby="how">
         <h2 class="l-h2" id="how">Three steps. About two minutes of your time.</h2>
+        <p class="how-sub">Instagram makes the file, not us. Here are the exact taps, as they look in the app today.</p>
         <ol class="step-list">
           <li class="step t-cobalt">
             <svg class="step-art" viewBox="0 0 160 110" aria-hidden="true"><rect x="52" y="6" width="56" height="98" rx="12" fill="none" stroke="currentColor" stroke-width="4"/><rect x="72" y="12" width="16" height="4" rx="2" fill="currentColor"/><path d="M80 34v32m-13-13 13 13 13-13" stroke="var(--yolk)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="66" y="78" width="28" height="6" rx="3" fill="var(--yolk)"/><circle cx="128" cy="28" r="14" fill="var(--yolk)"/><path d="M122 28h12m-6-6v12" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/></svg>
             <span class="step-n">01</span>
             <h3>Ask Instagram for your data</h3>
-            <p>In the app: <b>Profile → ☰ → Accounts Center → Your information and permissions → Export your information → Create export</b>. Pick your Instagram account and <b>Export to device</b>.</p>
-            <p class="must">Format: <b>JSON</b> · Date range: <b>All time</b> · Media quality: <b>Low</b> is plenty</p>
+            <ol class="taps">
+              <li>Your profile → <b>☰</b> (top right) → <b>Settings and activity</b></li>
+              <li><b>Meta Account</b> <span class="aka">(called Accounts Centre on some phones)</span></li>
+              <li><b>Your information and permissions</b> → <b>Export your information</b></li>
+              <li><b>Create export</b> → your Instagram profile → <b>Export to device</b></li>
+            </ol>
+            <div class="must">
+              <p class="must-h">Before you tap <b>Start export</b>, change these:</p>
+              <ul>
+                <li><b>Format → JSON.</b> It starts on HTML, and Afterscroll can't read HTML. This is the one that matters.</li>
+                <li><b>Date range → Last year</b>, or Custom from 1 January to today.</li>
+                <li><b>Media quality → Low.</b> A much smaller download.</li>
+              </ul>
+              <p class="must-f">Leave <b>Customise information</b> on all available information.</p>
+            </div>
+            <p class="direct">On a computer? <a href="https://accountscenter.instagram.com/info_and_permissions/dyi/" target="_blank" rel="noopener noreferrer">Open Export your information</a> after logging in to Instagram.</p>
           </li>
           <li class="step t-paper">
             <svg class="step-art" viewBox="0 0 160 110" aria-hidden="true"><rect x="20" y="24" width="104" height="70" rx="10" fill="var(--paper)" stroke="currentColor" stroke-width="4"/><path d="M22 28l50 36 50-36" stroke="currentColor" stroke-width="4" fill="none" stroke-linejoin="round"/><g transform="translate(104 8) rotate(12)"><rect width="40" height="48" rx="6" fill="var(--tomato)" stroke="currentColor" stroke-width="4"/><path d="M20 4v8m0 4v8m0 4v8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g></svg>
             <span class="step-n">02</span>
-            <h3>Wait for the email</h3>
-            <p>Instagram prepares the file and emails you when it's ready. Small accounts take minutes; big ones can take a day or two. Download the zip it links to.</p>
+            <h3>Download it within 4 days</h3>
+            <p>Instagram sends a notification and an email when it's ready: minutes for most accounts, up to a day or two for big ones.</p>
+            <p>Go back to <b>Export your information</b> and tap <b>Download</b>. Instagram may ask for your password. The link expires after <b>4 days</b>, so don't leave it.</p>
           </li>
           <li class="step t-tomato">
             <svg class="step-art" viewBox="0 0 160 110" aria-hidden="true"><g transform="rotate(-8 50 60)"><rect x="22" y="18" width="46" height="80" rx="8" fill="var(--yolk)" stroke="currentColor" stroke-width="4"/></g><rect x="58" y="12" width="46" height="80" rx="8" fill="var(--cobalt)" stroke="currentColor" stroke-width="4"/><g transform="rotate(9 120 56)"><rect x="96" y="16" width="46" height="80" rx="8" fill="var(--paper)" stroke="currentColor" stroke-width="4"/></g><rect x="66" y="24" width="22" height="5" rx="2.5" fill="#fff"/><rect x="66" y="34" width="30" height="12" rx="3" fill="#fff"/></svg>
             <span class="step-n">03</span>
             <h3>Drop it here</h3>
+            <p>Drop the zip you downloaded, as it is. No need to unzip it. If it came in several parts, drop them all at once.</p>
             <p>Afterscroll reads it in your browser and builds your story in seconds. Tap through it, then save the cards you want to post.</p>
           </li>
         </ol>
@@ -99,7 +116,9 @@
 
       <section class="faq">
         <h2 class="l-h2">Questions</h2>
-        <details><summary>Instagram sent me HTML files, not JSON.</summary><p>Afterscroll needs the JSON version. Request a new export and choose <b>JSON</b> as the format. The rest of the settings can stay the same.</p></details>
+        <details><summary>It says my export is HTML.</summary><p>The Format setting starts on HTML, so this happens a lot. Go back to <b>Export your information → Create export</b>, and this time set <b>Format → JSON</b> before <b>Start export</b>. Everything else can stay the same.</p></details>
+        <details><summary>I can't find Export your information.</summary><p>Instagram moves it now and then. In <b>Settings and activity</b>, type <b>export</b> into the search bar at the top. Or open <a href="https://accountscenter.instagram.com/info_and_permissions/dyi/" target="_blank" rel="noopener noreferrer">the export page</a> in a browser and log in.</p></details>
+        <details><summary>My download link expired.</summary><p>Instagram deletes the file after 4 days. Create a new export with the same settings.</p></details>
         <details><summary>My export came in several zip files.</summary><p>Select or drop all the parts together. Afterscroll reads them as one export.</p></details>
         <details><summary>Does it work on my phone?</summary><p>Yes, as long as the zip is on your phone. Large exports are easier on a computer: picking <b>Low</b> media quality keeps the file small.</p></details>
         <details><summary>Why are some numbers missing?</summary><p>Instagram only keeps a few weeks of some logs (stories you watched, videos and ads you saw), and older accounts' exports leave out some files. Afterscroll only shows a card when your data can honestly support it, and says when a number is an estimate.</p></details>

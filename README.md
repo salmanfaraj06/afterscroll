@@ -14,10 +14,10 @@ Independent project, not affiliated with Instagram or Meta.
 
 ## Get your export
 
-1. In the Instagram app: **Profile → ☰ → Accounts Center → Your information and permissions → Export your information → Create export**.
-2. Pick your Instagram account, then **Export to device**.
-3. Set **Format: JSON** (HTML won't work), **Date range: All time**, **Media quality: Low**.
-4. When Instagram emails you, download the zip and drop it on the page. Exports split into several zips can be dropped together; an unzipped folder works too.
+1. In the Instagram app: your profile → **☰** → **Settings and activity** → **Meta Account** (Accounts Centre on some phones) → **Your information and permissions** → **Export your information** → **Create export**. On a computer, [this page](https://accountscenter.instagram.com/info_and_permissions/dyi/) goes straight there after you log in.
+2. Pick your Instagram profile, then **Export to device**.
+3. Before **Start export**, set **Format → JSON** (it starts on HTML, which Afterscroll can't read), **Date range → Last year** (or Custom from 1 January), and **Media quality → Low**.
+4. When Instagram notifies you, go back to **Export your information** and tap **Download** within 4 days. Drop the zip on the page as it is. Exports split into several zips can be dropped together; an unzipped folder works too.
 
 ## Run it
 
