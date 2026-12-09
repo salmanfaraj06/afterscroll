@@ -4,7 +4,7 @@
 
 **Your Instagram year, rebuilt from your own data.** Drop the export Instagram gives you and get a tap-through story: the hour you couldn't put the phone down, your number one chat, the emoji you sent most, the word you typed most, what the ad system thinks you are, and a poster to share.
 
-Everything runs in your browser. The zip is never uploaded, there is no server, no account and no AI. Page visits are counted with Google Tag Manager; the export and the story never reach it. Fonts are bundled with the page.
+Everything runs in your browser. The zip is never uploaded, there is no server, no account and no AI. Google Analytics counts page visits and a few product actions (export submitted, report viewed, card downloaded/shared); it receives no filenames, account details, message content, or report data. Fonts are bundled with the page.
 
 If you like it, **[star the repo](https://github.com/salmanfaraj06/afterscroll)** so other people can find it.
 
@@ -73,7 +73,7 @@ The bars are a judgement of "a lot", not statistics about other people, so the c
 
 ## Privacy
 
-There is no backend. The page reads the files with the File API, keeps the results in memory, and forgets them when the tab closes. Saving a card renders it to a PNG on your device. Don't commit real exports to a fork: `private/` is git-ignored for local testing.
+There is no backend. The page reads the files with the File API, keeps the results in memory, and forgets them when the tab closes. Saving a card renders it to a PNG on your device. Google Analytics records only coarse actions and the selected card ID; a completed share-sheet action does not tell us whether or where the image was later posted. Don't commit real exports to a fork: `private/` is git-ignored for local testing.
 
 ## License
 

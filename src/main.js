@@ -9,6 +9,7 @@ import { derive, storyFor, fmt, esc } from './slides.js';
 import { play } from './player.js';
 import { demoYear } from './demo.js';
 import { CREDITS } from './credits.js';
+import { track } from './analytics.js';
 
 const $ = (id) => document.getElementById(id);
 const screens = { landing: $('landing'), work: $('work'), ready: $('ready'), player: $('player') };
@@ -94,10 +95,11 @@ async function open({ files, items, source }) {
   $('err').hidden = true;
   show('work');
   const step = progressUI();
+  const zips = (files || []).filter((f) => /\.zip$/i.test(f.name) || /zip/.test(f.type));
+  if (!(import.meta.env.DEV && source)) track('export_submitted', { source_type: zips.length ? 'zip' : 'folder' });
   try {
     step('open');
     let src;
-    const zips = (files || []).filter((f) => /\.zip$/i.test(f.name) || /zip/.test(f.type));
     if (source) src = source;
     else if (zips.length) {
       try { src = await zipSource(zips); } catch (e) { console.error(e); return fail('zip'); }
@@ -116,6 +118,7 @@ async function open({ files, items, source }) {
     await pickYear(defaultYear(raw, tz));
     step('photos', '', 1);
     ready(ys.map((y) => y.year));
+    track('report_ready');
   } catch (e) {
     console.error(e);
     fail(e.code || 'crash');
@@ -152,6 +155,7 @@ let readyYears = [];
 
 // ---------- the story ----------
 function startStory(startAt) {
+  if (!D?.demo) track('report_viewed');
   show('player');
   stop?.();
   stop = play(D, storyFor(D), { start: startAt, onExit: exitStory });

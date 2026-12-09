@@ -124,7 +124,7 @@
         <h2 class="l-h2 big">Your messages never leave this tab.</h2>
         <ul class="facts">
           <li><b>No upload.</b> The zip is opened and read by your own browser. There is no server to send it to.</li>
-          <li><b>No account.</b> No sign-in. We count visits to the page with Google Analytics; your export and your story are never sent to it.</li>
+          <li><b>No account.</b> No sign-in. Google Analytics counts visits and a few actions, like a successful export or viewing a report. It never receives filenames, account details, messages, photos or report contents.</li>
           <li><b>Close the tab and it's gone.</b> Nothing is stored. Come back next year and drop a new export.</li>
         </ul>
       </section>
@@ -190,6 +190,7 @@
             <span class="chap-wrap"><span class="chap" id="chap"></span></span>
             <span class="tools">
               <button class="tool save" id="savecard" aria-label="Save this card as an image"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></button>
+              <span class="save-status" id="saveStatus" role="status" aria-live="polite"></span>
               <button class="pause" id="pause" aria-label="Pause"></button>
               <button class="tool" id="close" aria-label="Close the story"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             </span>

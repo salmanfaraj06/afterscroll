@@ -1,6 +1,7 @@
 // The story player: plays a list of cards for one person's data D.
 // play() returns a stop() that removes every listener and timer it added.
 import { fmt, dotUnit, ringUnit } from './slides.js';
+import { track } from './analytics.js';
 
 export function play(D, slides, { onExit, start } = {}) {
   const life = new AbortController();
@@ -12,6 +13,7 @@ export function play(D, slides, { onExit, start } = {}) {
   const chapEl = document.getElementById('chap');
   const closeBtn = document.getElementById('close');
   const saveBtn = document.getElementById('savecard');
+  const saveStatus = document.getElementById('saveStatus');
   host.innerHTML = '';
   chapEl.textContent = '';
   stage.classList.remove('paused');
@@ -488,6 +490,7 @@ export function play(D, slides, { onExit, start } = {}) {
 
   function go(n, origin) {
     if (life.signal.aborted || n < 0 || n >= slides.length || n === i) return;
+    if (saveStatus) saveStatus.textContent = '';
     const dir = n > i ? 1 : -1;
     i = n;
     const s = slides[i];
@@ -544,7 +547,8 @@ export function play(D, slides, { onExit, start } = {}) {
   async function exportImage(node, name) {
     const { toBlob } = await import('html-to-image');
     await document.fonts.ready;
-    const blob = await toBlob(node, { pixelRatio: Math.max(2, 1080 / node.clientWidth), cacheBust: true, filter: (n) => !n.classList?.contains('actions') });
+    const blob = await toBlob(node, { pixelRatio: Math.max(2, 1080 / node.clientWidth), filter: (n) => !n.classList?.contains('actions') });
+    if (!blob) throw new Error('Could not render this card as a PNG.');
     if (canShareFiles) {
       await navigator.share({ files: [new File([blob], name, { type: 'image/png' })], title: `Afterscroll ’${D.year % 100}` });
       return 'shared';
@@ -566,10 +570,13 @@ export function play(D, slides, { onExit, start } = {}) {
       e.stopPropagation();
       btn.textContent = 'Rendering…';
       try {
-        btn.textContent = (await exportImage(el.querySelector('#poster'), fileName('poster'))) === 'saved' ? 'Saved' : idle;
+        const method = await exportImage(el.querySelector('#poster'), fileName('poster'));
+        btn.textContent = method === 'saved' ? 'Saved' : idle;
+        track('card_exported', { card_id: 'summary', method });
       } catch (err) {
         if (err?.name !== 'AbortError') console.error(err);
         btn.textContent = err?.name === 'AbortError' ? idle : 'Try again';
+        if (err?.name !== 'AbortError') track('card_export_failed', { card_id: 'summary' });
       }
     });
   }
@@ -583,9 +590,21 @@ export function play(D, slides, { onExit, start } = {}) {
     if (!paused) setPaused(true);
     document.getAnimations().forEach((a) => { try { if (a.effect?.getTiming().iterations !== Infinity) a.finish(); } catch { /* ignore */ } });
     saveBtn.classList.add('busy');
-    try { await exportImage(el, fileName(slides[i].id)); } catch (err) { if (err?.name !== 'AbortError') console.error(err); }
-    saveBtn.classList.remove('busy');
-    if (!was) setPaused(false);
+    if (saveStatus) saveStatus.textContent = 'Preparing PNG…';
+    try {
+      const method = await exportImage(el, fileName(slides[i].id));
+      if (saveStatus) saveStatus.textContent = method === 'saved' ? 'Downloaded' : 'Shared or saved';
+      track('card_exported', { card_id: slides[i].id, method });
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        console.error(err);
+        if (saveStatus) saveStatus.textContent = 'Could not save. Tap to retry.';
+        track('card_export_failed', { card_id: slides[i].id });
+      } else if (saveStatus) saveStatus.textContent = 'Canceled';
+    } finally {
+      saveBtn.classList.remove('busy');
+      if (!was) setPaused(false);
+    }
   }, sig);
 
   // tap zones: left third back, rest forward; press-and-hold pauses
