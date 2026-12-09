@@ -564,7 +564,21 @@ export function play(D, slides, { onExit, start } = {}) {
   async function exportImage(node, name) {
     const { toBlob } = await import('html-to-image');
     await document.fonts.ready;
-    const raw = await toBlob(node, { pixelRatio: Math.max(2, 1080 / node.clientWidth), filter: (n) => !n.classList?.contains('actions') });
+    // Safari drops <img> pixels from html-to-image's first pass: inline every image as a data URL,
+    // wait for it to decode, and render twice (the first pass only warms Safari's image cache).
+    const restore = [];
+    await Promise.all([...node.querySelectorAll('img')].map(async (im) => {
+      if (!im.src || im.src.startsWith('data:')) return;
+      try {
+        const b = await (await fetch(im.src)).blob();
+        const url = await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+        restore.push([im, im.src]); im.src = url; await im.decode().catch(() => {});
+      } catch { /* keep the original src */ }
+    }));
+    const opts = { pixelRatio: Math.max(2, 1080 / node.clientWidth), filter: (n) => !n.classList?.contains('actions') };
+    let raw;
+    try { await toBlob(node, opts).catch(() => {}); raw = await toBlob(node, opts); }
+    finally { restore.forEach(([im, src]) => { im.src = src; }); }
     if (!raw) throw new Error('Could not render this card as a PNG.');
     const blob = await toStory(raw, node);
     if (canShareFiles) {
