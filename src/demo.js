@@ -1,0 +1,68 @@
+// A made-up year for the demo button: same shape as summarize() returns.
+// Every name and handle here is fictional. No photos, so it also shows the no-image fallbacks.
+
+const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export function demoYear() {
+  const r = rng(42);
+  const year = new Date().getFullYear() - (new Date().getMonth() < 1 ? 1 : 0);
+  const days = 365;
+  const hourShape = [5, 3, 1.4, 0.6, 0.15, 0.2, 0.8, 2.2, 3, 3.2, 3.4, 3.6, 4.4, 4, 3.6, 3.8, 4.2, 4.8, 5.4, 6.2, 6.8, 7.4, 8.2, 7];
+  const hourly = hourShape.map((v, h) => ({ h, all: Math.round(v * 420 + r() * 120), dms: Math.round(v * 210), likes: Math.round(v * 130) }));
+  const monthShape = [1.1, 0.9, 1, 1.05, 1.2, 1.45, 1.7, 1.55, 1.1, 1, 0.95, 1.3];
+  const monthly = monthShape.map((v, k) => ({ m: MONTHS[k], likes: Math.round(v * 610), dms: Math.round(v * 1040), stories: Math.round(v * 9), saved: Math.round(v * 52), all: Math.round(v * 1711) }));
+  const dmDaily = Array.from({ length: days }, (_, k) => Math.max(0, Math.round((20 + 30 * monthShape[Math.floor(k / 30.5)]) * (0.4 + r() * 1.3) - (r() < 0.04 ? 60 : 0))));
+  const sent = 5210, got = 7270;
+  return {
+    demo: true,
+    year, tz: 'UTC', days, partialLast: false,
+    profile: { username: 'afterscroll.demo', name: 'Demo', bio: '', avatar: null, followers: 612, following: 804, closeFriends: 14, newFollows: 96, newFollowers: 71 },
+    totals: {
+      likes: 9420, reelsLiked: 6880, postsLiked: 2540, watched: 1890, saved: 640, storyViews: 4120,
+      storyLikes: 310, emojiReactions: 48, polls: 21, quizzes: 3, comments: 186, likedComments: 240,
+      postsSeen: 1200, adsSeen: 760, linksOpened: 44, stories: 154, posts: 9,
+      dmSent: sent, dmReceived: got, dmTotal: sent + got, reelsSent: 1180, reelsReceived: 2360, threads: 64,
+      voiceNotes: 120, photosSent: 210, laughs: 1900, lateNightSent: 820, activeDays: 361,
+    },
+    monthly, hourly,
+    weekday: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, k) => ({ d, n: 2000 + k * 140 })),
+    windows: { storyViews: { from: 'Dec 01', days: 30 }, adsSeen: { from: 'Dec 18', days: 12 } },
+    peakHour: 22, quietHour: 4, nightShare: 0.34, allEvents: hourly.reduce((a, b) => a + b.all, 0),
+    busiestDay: { date: `${year}-07-14`, n: 412 }, busiestDmDay: { date: `${year}-07-14`, n: 318 },
+    dmDaily,
+    creators: {
+      liked: [['latenight.recipes', 84], ['the.daily.sketch', 61], ['softfocus.club', 55], ['tiny.flat.plants', 47], ['citywalks.archive', 39], ['monday.memes.co', 31]].map(([handle, count]) => ({ handle, count })),
+      watched: [], saved: [], stories: [], storyLiked: [],
+      loyal: { handle: 'the.daily.sketch', months: 12, likes: 61 }, distinctLiked: 2210,
+    },
+    tags: {
+      feed: ['fyp', 'reels', 'cooking', 'travel', 'design', 'memes', 'running'].map((tag, k) => ({ tag, count: 300 - k * 30 })),
+      saved: ['recipes', 'typography', 'lisbon', 'workout', 'houseplants'].map((tag, k) => ({ tag, count: 40 - k * 5 })),
+    },
+    threads: [
+      { name: 'Maya', total: 3120, sent: 1490, received: 1630, reels: 410, group: false, months: 12 },
+      { name: 'the flat ✨', total: 2240, sent: 610, received: 1630, reels: 520, group: true, months: 12 },
+      { name: 'Jonah', total: 1310, sent: 640, received: 670, reels: 180, group: false, months: 11 },
+      { name: 'running club', total: 880, sent: 190, received: 690, reels: 40, group: true, months: 9 },
+      { name: 'Ines', total: 640, sent: 300, received: 340, reels: 75, group: false, months: 10 },
+      { name: 'Sam', total: 420, sent: 210, received: 210, reels: 60, group: false, months: 7 },
+    ],
+    groups: 7,
+    emoji: {
+      dm: [['😂', 2031], ['😭', 1210], ['❤️', 806], ['🙏', 340], ['🔥', 210]].map(([e, count]) => ({ e, count })),
+      comments: [{ e: '🔥', count: 40 }], reactions: [{ e: '😂', count: 880 }], stories: [], emojiOnlyComments: 60,
+    },
+    words: [['literally', 312], ['tonight', 240], ['honestly', 198], ['coming', 170], ['tomorrow', 151]].map(([w, count]) => ({ w, count })),
+    firstMessage: { month: 0, day: 1, time: '00:04', weekday: 'Wednesday', text: 'HAPPY NEW YEAR 🎆' },
+    camera: { back: 96, front: 41 },
+    storyMonths: [9, 6, 8, 10, 14, 18, 24, 19, 11, 9, 8, 18],
+    searches: ['pasta al limone', 'lisbon in october', 'how to repot a monstera', 'running shoes flat feet', 'kerning'],
+    music: [['Late Bloom', 'The Paper Lanterns'], ['Afterglow Drive', 'Mira Vale'], ['Sundays', 'Northbound Choir']].map(([title, artist]) => ({ title, artist })),
+    adCategories: ['Frequent travellers', 'Home cooks', 'Running', 'Interior design', 'Coffee', 'Early technology adopters', 'Online shoppers', 'Podcasts'],
+    places: ['Lisbon', 'Porto'],
+    linkDomains: [],
+    storyMedia: [],
+    posts: [{ date: 'Jul 14', caption: 'summer, mostly on a balcony', count: 6, images: [] }, { date: 'Oct 02', caption: 'lisbon, again', count: 4, images: [] }].concat(Array.from({ length: 7 }, () => ({ date: 'Mar 03', caption: '', count: 1, images: [] }))),
+  };
+}

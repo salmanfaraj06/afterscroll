@@ -1,53 +1,59 @@
-# Afterscroll '26
+# Afterscroll
 
-A tap-through, story-format year in review built from a raw Instagram data export.
-Separate from `../wrapped-2026` and shares no code with it.
+**Your Instagram year, rebuilt from your own data.** Drop the export Instagram gives you and get a tap-through story: the hour you couldn't put the phone down, your number one chat, the emoji you sent most, the word you typed most, what the ad system thinks you are, and a poster to share.
 
-## Run
+Everything runs in your browser. The zip is never uploaded, there is no server, no account, no analytics and no AI. Fonts are bundled with the page.
+
+If you like it, **[star the repo](https://github.com/salmanfaraj06/afterscroll)** so other people can find it.
+
+Built by [Salman Faraj](https://salmanfr.dev) · [GitHub](https://github.com/salmanfaraj06) · [Instagram](https://www.instagram.com/salmaaan.fr)
+
+Independent project, not affiliated with Instagram or Meta.
+
+## Get your export
+
+1. In the Instagram app: **Profile → ☰ → Accounts Center → Your information and permissions → Export your information → Create export**.
+2. Pick your Instagram account, then **Export to device**.
+3. Set **Format: JSON** (HTML won't work), **Date range: All time**, **Media quality: Low**.
+4. When Instagram emails you, download the zip and drop it on the page. Exports split into several zips can be dropped together; an unzipped folder works too.
+
+## Run it
 
 ```bash
 npm install
-npm run extract   # reads ../instagram-*/ and writes src/data.json + public/media/
-npm run dev       # http://localhost:5180
+npm run dev        # http://localhost:5180
+npm run build      # static site in dist/, host it anywhere
 ```
 
-Tap the right side to go forward and the left third to go back; hold to pause. Arrow keys and space work on desktop.
-Add `?s=<slide id>` to the URL to jump straight to a slide (for example `?s=clock`).
+`?demo` plays a fictional year without an export; `?demo&s=clock` jumps to one card.
 
-## Story
+## How it copes with everyone's export being different
 
-There are 18 cards in five chapters. The progress bars are grouped by chapter, and the chapter name rolls over in the top bar.
+Exports differ by account age, region, settings and the month Instagram generated them, so nothing assumes a fixed layout.
 
-| Chapter | Cards |
+- **Finding files.** Files are matched by name pattern wherever they sit in the archive, with the older and newer folder layouts both covered. Instagram's Threads data, message requests and broadcast channels use the same file names and are excluded.
+- **Reading records.** Instagram uses a few record shapes (`string_list_data`, `string_map_data`, `label_values`, plain fields). Every reader tries each shape and ignores records it can't understand.
+- **Text.** Instagram stores UTF-8 text as Latin-1, so names and emoji arrive garbled; they are re-decoded. Invisible direction marks are stripped from names. Emoji are counted as whole graphemes, so skin tones and flags stay intact. Word counts skip stop words in several languages and the names of the people in each chat.
+- **Whose messages.** The account owner is found from the profile name, or failing that, the person who appears in the most chats.
+- **Time.** Everything is bucketed in the visitor's own time zone. The default year is the latest one in the export, or the previous one if the export was made in early January. Other years with enough activity can be picked on the ready screen.
+- **Short logs.** Instagram keeps only a few weeks of *stories viewed*, *videos watched*, *posts seen* and *ads seen*. Those logs are kept out of the time charts, the copy says how long each window is, and any yearly figure built from one is marked as an estimate.
+- **Cards only when the data supports them.** Every card declares what it needs. With no messages, no posts or no photos, those cards drop out or switch to a text version, and the wording adapts to the numbers (a group chat as your top thread, a year with silent days, a handful of posts against hundreds).
+
+`npm run check -- <unzipped export folder> [year] [time zone]` runs the same extractor in Node and prints the summary, for testing against real exports.
+
+## Code map
+
+| Path | What it does |
 |---|---|
-| Afterscroll | cover (a wall of your own stories), the first message of the year replayed as a chat |
-| The scroll | likes as dots, 24-hour clock, year ridge, top creators, feed vs saved tags, stories watched as rings |
-| The inbox | messages with a wall calendar of every day, your number one person, the emoji that rained, reels traded |
-| The camera | stories posted, posts, songs saved |
-| The mirror | Instagram's ad file on you (stamped *Incomplete*), your type, the share poster |
+| `src/ingest/source.js` | turns zips (read lazily with zip.js), a folder or dropped files into one list of paths |
+| `src/ingest/extract.js` | finds and parses the files, then summarises one year |
+| `src/ingest/text.js` | text repair, emoji, hashtags, stop words |
+| `src/slides.js` | the cards: what each needs and its markup |
+| `src/player.js` | story player, charts, motion, saving cards as images |
+| `src/main.js` | landing page, reading progress, ready screen |
+| `src/demo.js` | the fictional demo year |
+| `src/credits.js` | author links shown on the page |
 
-## Design
+## Privacy
 
-- **Type:** Archivo variable with Instrument Sans for text. Big words animate along Archivo's width axis, from expanded to their final width.
-- **Colour:** each card is one flat field (tomato, cobalt, yolk, night, blush, forest, mint or paper) with one ink and one accent. A grain layer sits on top.
-- **Transitions:** the next card opens as a circle from wherever you tapped, while the old card sinks back.
-
-## Motion
-
-| Effect | What it does |
-|---|---|
-| Odometer | each digit rolls on its own column; the right-hand digits spin furthest |
-| Width stretch | headline words settle along the font's width axis |
-| Masked lines | lines rise into view from behind a mask |
-| Charts | dots fill in, the clock hand sweeps and lands on your peak hour, the ridge draws across, calendar days light up |
-| Emoji rain | your top emoji falls and piles into a mound; the label says how many sent each one stands for |
-| Stamp | *Incomplete* slams onto the ad file |
-| Chat | typing dots, then a springy bubble |
-
-Everything falls back to a static layout when the system asks for reduced motion.
-
-## Data notes
-
-- Times are in Asia/Colombo time.
-- Instagram keeps only a few weeks of *stories viewed*, *videos watched*, *posts seen* and *ads seen*. The extractor records each log's real window and keeps those logs out of the time charts. The copy says how long each window is, and any yearly figure built from one is marked as an estimate.
-- `src/data.json` and `public/media/` contain private data (friends' names, messages, photos) and are git-ignored. Keep the app local; don't deploy it publicly.
+There is no backend. The page reads the files with the File API, keeps the results in memory, and forgets them when the tab closes. Saving a card renders it to a PNG on your device. Don't commit real exports to a fork: `private/` is git-ignored for local testing.
