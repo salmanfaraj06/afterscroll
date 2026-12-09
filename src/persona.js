@@ -68,7 +68,7 @@ export function measure(D) {
       say: () => `${fmt(t.reelsSent)} reels sent: ${pct(t.reelsSent / Math.max(1, t.dmSent))} of what you sent was a forward. You don't text, you curate.` },
     // ----- what you make
     { id: 'stories', kind: 'what', value: t.stories / weeks, bar: 6, n: t.stories, enough: 20, on: t.stories >= 3,
-      noun: 'Story Spammer', stamp: `${per(t.stories, days)} stories`.replace(/^about /, ''),
+      noun: 'Story Spammer', stamp: per(t.stories, days).replace(/^about /, '').replace(/^(\S+) /, '$1 stories '),
       say: () => `${plural(t.stories, 'story', 'stories')}, ${per(t.stories, days)}. If it happened, your followers saw it the same day.` },
     { id: 'posts', kind: 'what', value: t.posts / months, bar: 2, n: t.posts, enough: 10, on: t.posts >= 3,
       noun: 'Main Character', stamp: `${plural(t.posts, 'post')}`,
@@ -81,7 +81,7 @@ export function measure(D) {
       noun: 'Saves It for Later', stamp: `${plural(t.saved, 'save')}`,
       say: () => `${plural(t.saved, 'thing')} saved${t.likes >= t.saved * 1.5 ? `, one for every ${Math.round(t.likes / t.saved)} likes` : t.likes > t.saved ? ', almost as many as you liked' : ', more than you liked'}. Kept for a future version of you.` },
     { id: 'likes', kind: 'what', value: t.likes / days, bar: 25, n: t.likes, enough: 200, on: t.likes >= 50,
-      noun: 'Serial Liker', stamp: `${per(t.likes, days)} likes`.replace(/^about /, ''),
+      noun: 'Serial Liker', stamp: per(t.likes, days).replace(/^about /, '').replace(/^(\S+) /, '$1 likes '),
       say: () => `${fmt(t.likes)} likes, ${per(t.likes, days)}. Your thumb is generous.` },
     { id: 'viewer', kind: 'what', value: t.storyViews / viewDays, bar: 150, n: t.storyViews, enough: 500, trust: viewDays < days * 0.5 ? 0.6 : 1, on: t.storyViews >= 50,
       noun: 'Watches Every Story', stamp: `${Math.round(t.storyViews / viewDays)} stories watched a day`,

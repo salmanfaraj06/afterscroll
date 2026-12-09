@@ -162,9 +162,11 @@ function exitStory() {
   if (D?.demo) { show('landing'); D = null; return; }
   ready(readyYears);
 }
-function startDemo(startAt) {
+async function startDemo(startAt) {
   cleanup();
-  D = derive(demoYear());
+  // dev only: ?demo=lk plays the fictional Sri Lankan year used for the promo video
+  const year = import.meta.env.DEV && q.get('demo') === 'lk' ? (await import('./dev/lankaDemo.js')).lankaYear() : demoYear();
+  D = derive(year);
   startStory(startAt);
 }
 function cleanup() {
