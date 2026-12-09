@@ -4,7 +4,7 @@
 
 **Your Instagram year, rebuilt from your own data.** Drop the export Instagram gives you and get a tap-through story: the hour you couldn't put the phone down, your number one chat, the emoji you sent most, the word you typed most, what the ad system thinks you are, and a poster to share.
 
-Everything runs in your browser. The zip is never uploaded, there is no server, no account, no analytics and no AI. Fonts are bundled with the page.
+Everything runs in your browser. The zip is never uploaded, there is no server, no account and no AI. Page visits are counted with Google Tag Manager; the export and the story never reach it. Fonts are bundled with the page.
 
 If you like it, **[star the repo](https://github.com/salmanfaraj06/afterscroll)** so other people can find it.
 
