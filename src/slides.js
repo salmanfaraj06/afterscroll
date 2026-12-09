@@ -400,7 +400,7 @@ export const slides = [
       <p class="k" data-a>So, what kind of Instagram person were you?</p>
       <div class="type-card" data-a>
         <div class="badge" data-pop aria-hidden="true"></div>
-        <p class="type-adj" data-a>The${D.archetype.adj ? ` ${esc(D.archetype.adj.toLowerCase())}` : ''}</p>
+        <p class="type-adj" data-a>${D.archetype.also ? `also: ${esc(D.archetype.also)}` : 'Your type'}</p>
         <h2 class="h">${D.archetype.noun.split(' ').map((w) => stretch(esc(w))).join('')}</h2>
         <p class="p">${D.archetype.line}</p>
         <div class="traits">${D.traits.map((t, k) => `<span class="trait" data-stick style="--r:${[-6, 4, -2][k]}deg">${esc(t)}</span>`).join('')}</div>

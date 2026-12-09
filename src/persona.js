@@ -5,9 +5,9 @@
 //              Each gets a level: log2(value / bar), where `bar` is our line for "clearly notable".
 //              0 = right at the line, +1 = twice it. Logs keep one huge number from drowning the
 //              rest. Each level is weighted by confidence: how much data backs it.
-//  2. NAME     the strongest behaviour is the noun; the next most distinctive thing (a second
-//              behaviour or your rhythm) is the adjective. 16 nouns x 20+ adjectives, every pair
-//              traceable to a number.
+//  2. NAME     your strongest behaviour names you, in the words people already use about
+//              themselves ("Double Texter", "3 AM Scroller"). One name, never stacked; the next
+//              most distinctive thing comes along as a small "also" tag.
 //  3. WRITE    a headline sentence from your own numbers and names, a "tension" line when two of
 //              your habits pull against each other, and stamps giving the evidence.
 //
@@ -52,70 +52,69 @@ export function measure(D) {
   const S = [
     // ----- who you talk to
     { id: 'groups', kind: 'what', value: groupMsgs / days, bar: 15, n: groupMsgs, enough: 300, on: D.groups >= 2,
-      noun: 'Group Chat Heartbeat', adj: 'Group-Chat', stamp: `${plural(D.groups, 'group chat')}`,
+      noun: 'Group Chat CEO', stamp: `${plural(D.groups, 'group chat')}`,
       say: () => `${pct(groupMsgs / Math.max(1, dm))} of your ${fmt(dm)} messages happened in group chats. ${D.groups >= 3 ? `${D.groups} of them` : 'They'} would go quiet without you.` },
     { id: 'confidant', kind: 'what', value: D.topShare, bar: 0.25, n: top?.total || 0, enough: 300, on: !!top && !top.group && dm >= 100,
-      noun: 'Confidant', adj: 'Ride-or-Die', stamp: `${pct(D.topShare)} with ${first(top?.name)}`,
+      noun: 'Has a Person', stamp: `${pct(D.topShare)} with ${first(top?.name)}`,
       say: () => `${pct(D.topShare)} of your whole inbox was one conversation: ${first(top.name)}. You don't need a crowd.` },
     { id: 'talker', kind: 'what', value: t.dmSent / Math.max(1, dm), bar: 0.6, n: dm, enough: 300, on: dm >= 100,
-      noun: 'Conversation Starter', adj: 'Talkative', stamp: `${pct(t.dmSent / Math.max(1, dm))} of the talking`,
+      noun: 'Double Texter', stamp: `${pct(t.dmSent / Math.max(1, dm))} of the talking`,
       say: () => `You sent ${pct(t.dmSent / Math.max(1, dm))} of the messages in your chats. Somebody has to start them.` },
     { id: 'listener', kind: 'what', value: t.dmReceived / Math.max(1, dm), bar: 0.72, n: dm, enough: 300, on: dm >= 100,
-      noun: 'Inbox Favourite', adj: 'Much-Texted', stamp: `${(t.dmReceived / Math.max(1, t.dmSent)).toFixed(1)} replies per message`,
+      noun: 'Leaves Everyone on Read', stamp: `${(t.dmReceived / Math.max(1, t.dmSent)).toFixed(1)} replies per message`,
       say: () => `For every message you sent, ${(t.dmReceived / Math.max(1, t.dmSent)).toFixed(1)} came back. People want your attention.` },
     { id: 'reels', kind: 'what', value: t.reelsSent / Math.max(200, t.dmSent), bar: 0.1, n: t.reelsSent, enough: 60, on: t.reelsSent >= 20,
-      noun: 'Reel Dealer', adj: 'Reel-Sending', stamp: `${fmt(t.reelsSent)} reels sent`,
+      noun: ['The Reel Plug', 'Reel Dealer'], stamp: `${fmt(t.reelsSent)} reels sent`,
       say: () => `${fmt(t.reelsSent)} reels sent: ${pct(t.reelsSent / Math.max(1, t.dmSent))} of what you sent was a forward. You don't text, you curate.` },
     // ----- what you make
-    { id: 'stories', kind: 'what', value: t.stories / weeks, bar: 2, n: t.stories, enough: 20, on: t.stories >= 3,
-      noun: 'Storyteller', adj: 'Story-Posting', stamp: `${per(t.stories, days)} stories`.replace(/^about /, ''),
+    { id: 'stories', kind: 'what', value: t.stories / weeks, bar: 6, n: t.stories, enough: 20, on: t.stories >= 3,
+      noun: 'Story Spammer', stamp: `${per(t.stories, days)} stories`.replace(/^about /, ''),
       say: () => `${plural(t.stories, 'story', 'stories')}, ${per(t.stories, days)}. If it happened, your followers saw it the same day.` },
     { id: 'posts', kind: 'what', value: t.posts / months, bar: 2, n: t.posts, enough: 10, on: t.posts >= 3,
-      noun: 'Main Character', adj: 'Camera-Ready', stamp: `${plural(t.posts, 'post')}`,
+      noun: 'Main Character', stamp: `${plural(t.posts, 'post')}`,
       say: () => `${plural(t.posts, 'post')} on the grid, ${per(t.posts, days)}. You don't just watch the year, you publish it.` },
     { id: 'comments', kind: 'what', value: t.comments / weeks, bar: 3, n: t.comments, enough: 30, on: t.comments >= 10,
-      noun: 'Comment Section Regular', adj: 'Outspoken', stamp: `${plural(t.comments, 'comment')}`,
+      noun: 'Comment Section Menace', stamp: `${plural(t.comments, 'comment')}`,
       say: () => `${plural(t.comments, 'comment')}, ${per(t.comments, days)}. You don't just like it, you say something.` },
     // ----- how you consume
     { id: 'saves', kind: 'what', value: t.saved / Math.max(300, t.likes), bar: 0.08, n: t.saved, enough: 80, on: t.saved >= 30, // floor: 40 saves next to 30 likes isn't a habit yet
-      noun: 'Archivist', adj: 'Bookmarking', stamp: `${plural(t.saved, 'save')}`,
+      noun: 'Saves It for Later', stamp: `${plural(t.saved, 'save')}`,
       say: () => `${plural(t.saved, 'thing')} saved${t.likes >= t.saved * 1.5 ? `, one for every ${Math.round(t.likes / t.saved)} likes` : t.likes > t.saved ? ', almost as many as you liked' : ', more than you liked'}. Kept for a future version of you.` },
     { id: 'likes', kind: 'what', value: t.likes / days, bar: 25, n: t.likes, enough: 200, on: t.likes >= 50,
-      noun: 'Double-Tapper', adj: 'Double-Tapping', stamp: `${per(t.likes, days)} likes`.replace(/^about /, ''),
+      noun: 'Serial Liker', stamp: `${per(t.likes, days)} likes`.replace(/^about /, ''),
       say: () => `${fmt(t.likes)} likes, ${per(t.likes, days)}. Your thumb is generous.` },
     { id: 'viewer', kind: 'what', value: t.storyViews / viewDays, bar: 150, n: t.storyViews, enough: 500, trust: viewDays < days * 0.5 ? 0.6 : 1, on: t.storyViews >= 50,
-      noun: 'Front-Row Viewer', adj: 'All-Seeing', stamp: `${Math.round(t.storyViews / viewDays)} stories watched a day`,
+      noun: 'Watches Every Story', stamp: `${Math.round(t.storyViews / viewDays)} stories watched a day`,
       say: () => `About ${Math.round(t.storyViews / viewDays)} stories watched a day. Whatever your friends posted, you saw it.` },
     { id: 'superfan', kind: 'what', value: loyal ? loyal.likes / Math.max(300, t.likes) : 0, bar: 0.04, // their share of all your likes n: loyal?.likes || 0, enough: 30,
       on: !!loyal && loyal.months >= Math.max(3, D.monthly.length * 0.75),
-      noun: 'Superfan', adj: 'Devoted', stamp: loyal ? `@${esc(loyal.handle)}, ${loyal.months} months` : '',
+      noun: 'Lowkey a Stan', stamp: loyal ? `@${esc(loyal.handle)}, ${loyal.months} months` : '',
       say: () => `@${esc(loyal.handle)} had your loyalty: ${pct(loyal.likes / Math.max(1, t.likes))} of all your likes, spread over ${loyal.months} months.` },
     { id: 'rising', kind: 'what', value: D.profile.newFollowers / Math.max(100, D.profile.newFollows), bar: 2, n: D.profile.newFollowers, enough: 200, on: D.profile.newFollowers >= 50,
-      noun: 'Rising Star', adj: 'Rising', stamp: `+${fmt(D.profile.newFollowers)} followers`,
+      noun: 'Lowkey Famous', stamp: `+${fmt(D.profile.newFollowers)} followers`,
       say: () => `${plural(D.profile.newFollowers, 'new follower')}${D.profile.newFollows ? ` while you followed ${fmt(D.profile.newFollows)}` : ''}. People came looking for you.` },
     { id: 'explorer', kind: 'what', value: D.profile.newFollows / months, bar: 25, n: D.profile.newFollows, enough: 100, on: D.profile.newFollows >= 30,
-      noun: 'Explorer', adj: 'Curious', stamp: `+${fmt(D.profile.newFollows)} follows`,
+      noun: 'On a Follow Spree', stamp: `+${fmt(D.profile.newFollows)} follows`,
       say: () => `${plural(D.profile.newFollows, 'new account')} followed, ${per(D.profile.newFollows, days)}. Your feed never stood still.` },
     // ----- absences that say something (only when you were clearly around)
     { id: 'ghost', kind: 'what', value: posted === 0 ? consumed / days : 0, bar: 15, n: consumed, enough: 500, on: posted === 0 && consumed >= 300,
-      noun: 'Ghost', adj: 'Invisible', stamp: 'Posted nothing',
+      noun: 'Professional Lurker', stamp: 'Posted nothing',
       say: () => `Not a single post or story all year, yet ${fmt(t.likes)} likes${t.storyViews ? ` and ${fmt(t.storyViews)} stories watched` : ''}. Everyone's audience, nobody's subject.` },
     // ----- when you're on
     { id: 'night', kind: 'when', value: D.nightShare, bar: 0.3, n: D.allEvents, enough: 500,
-      noun: 'Night Shift', adj: 'Night-Owl', stamp: `${pct(D.nightShare)} after 10 PM`, when: `after dark (${pct(D.nightShare)} of it after 10 PM)` },
+      noun: '3 AM Scroller', stamp: `${pct(D.nightShare)} after 10 PM`, when: `after dark (${pct(D.nightShare)} of it after 10 PM)` },
     { id: 'morning', kind: 'when', value: morning, bar: 0.2, n: D.allEvents, enough: 500,
-      noun: 'Early Bird', adj: 'Early-Bird', stamp: `${pct(morning)} before 10 AM`, when: `early (${pct(morning)} of it between 5 and 10 AM)` },
+      noun: ['Scrolls Before Coffee', 'Early Bird'], stamp: `${pct(morning)} before 10 AM`, when: `early (${pct(morning)} of it between 5 and 10 AM)` },
     { id: 'weekend', kind: 'when', value: weekend, bar: 0.4, n: wdAll, enough: 500,
-      noun: 'Weekend Warrior', adj: 'Weekend', stamp: `${pct(weekend)} on weekends`, when: `on weekends (${pct(weekend)} of it on Saturdays and Sundays)` },
+      noun: ['Weekend-Only', 'Weekend Warrior'], stamp: `${pct(weekend)} on weekends`, when: `on weekends (${pct(weekend)} of it on Saturdays and Sundays)` },
     { id: 'season', kind: 'when', value: monthAll ? peakMonth.all / monthAll : 0, bar: 0.2, n: monthAll, enough: 500, on: D.monthly.length >= 6,
-      noun: `${MONTHS_LONG[MONTHS.indexOf(peakMonth.m)]} Regular`, adj: MONTHS_LONG[MONTHS.indexOf(peakMonth.m)],
-      stamp: `${MONTHS_LONG[MONTHS.indexOf(peakMonth.m)]} peak`, when: `in bursts (${pct(peakMonth.all / Math.max(1, monthAll))} of your year happened in ${MONTHS_LONG[MONTHS.indexOf(peakMonth.m)]})` },
+      noun: `In Their ${MONTHS_LONG[MONTHS.indexOf(peakMonth.m)]} Era`, stamp: `${MONTHS_LONG[MONTHS.indexOf(peakMonth.m)]} peak`, when: `in bursts (${pct(peakMonth.all / Math.max(1, monthAll))} of your year happened in ${MONTHS_LONG[MONTHS.indexOf(peakMonth.m)]})` },
     { id: 'always', kind: 'when', value: activeShare, bar: 0.97, n: days, enough: 60, curve: 12, on: activeShare >= 0.9,
-      noun: 'Regular', adj: 'Always-On', stamp: `${t.activeDays} of ${days} days`, when: `every single day (${t.activeDays} of ${days})` },
+      noun: 'Never Logged Off', stamp: `${t.activeDays} of ${days} days`, when: `every single day (${t.activeDays} of ${days})` },
     { id: 'binge', kind: 'when', value: D.busiestDay ? D.busiestDay.n / Math.max(1, avgActive) : 0, bar: 8, n: D.allEvents, enough: 300,
-      noun: 'Binger', adj: 'All-or-Nothing', stamp: D.busiestDay ? `${fmt(D.busiestDay.n)} in one day` : '', when: 'in big bursts, then not at all' },
+      noun: 'Zero to a Hundred', stamp: D.busiestDay ? `${fmt(D.busiestDay.n)} in one day` : '', when: 'in big bursts, then not at all' },
     { id: 'dropin', kind: 'when', value: 1 - activeShare, bar: 0.6, n: days, enough: 60, curve: 3, on: activeShare <= 0.5,
-      noun: 'Drop-In', adj: 'Drop-In', stamp: `${t.activeDays} active days`, when: `now and then (${t.activeDays} of ${days} days)` },
+      noun: 'Touches Grass', stamp: `${t.activeDays} active days`, when: `now and then (${t.activeDays} of ${days} days)` },
   ];
   for (const s of S) {
     const ok = s.on !== false && s.n > 0;
@@ -147,8 +146,13 @@ const TENSIONS = [
     say: (D) => `${fmt(D.totals.dmReceived)} messages came in, ${fmt(D.totals.dmSent)} went out. Everyone talks to you; you choose your words.` },
 ];
 
+// a signal can have two names; each person always gets the same one (picked from their username)
+const seed = (str) => [...String(str || '')].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7);
+const nameOf = (noun, k) => (Array.isArray(noun) ? noun[k % noun.length] : noun);
+
 export function persona(D) {
-  const S = measure(D);
+  const k = seed(D.profile?.username);
+  const S = measure(D).map((s) => ({ ...s, noun: nameOf(s.noun, k) }));
   const what = S.filter((s) => s.kind === 'what');
   const when = S.filter((s) => s.kind === 'when');
   const lead = what[0];
@@ -156,28 +160,23 @@ export function persona(D) {
   const strong = (s) => s && s.score >= 0;          // at or past its line, with enough data
   const evidence = S.filter((s) => strong(s) && s.stamp);
 
-  // when nothing about your timing stands out, your peak hour still describes you truthfully
-  const h = D.peakHour;
-  const clockAdj = D.allEvents < 100 ? '' : h >= 21 || h <= 3 ? 'After-Dark' : h <= 9 ? 'Sunrise' : h <= 14 ? 'Lunch-Break' : h <= 17 ? 'Afternoon' : 'Golden-Hour';
   const close = (s) => s && s.score >= -1.2;       // not past the line, but clearly your biggest thing
+  const pair = (a, b) => (a.id === 'talker' && b.id === 'listener') || (a.id === 'listener' && b.id === 'talker');
 
-  let noun, adj, line, id;
+  // one name, never stacked; the next most distinctive thing rides along as a small "also" tag
+  let noun, also = '', line, id;
   if (strong(lead) || (close(lead) && !strong(rhythm))) {
     noun = lead.noun; id = lead.id;
-    // adjective: the next most distinctive thing, behaviour or rhythm, that isn't the same idea
-    const second = S.find((s) => s !== lead && strong(s) && s.adj && !(lead.id === 'talker' && s.id === 'listener') && !(lead.id === 'listener' && s.id === 'talker'));
-    adj = second?.adj || clockAdj;
+    also = S.find((s) => s !== lead && strong(s) && !pair(lead, s))?.noun || '';
     line = lead.say();
   } else if (strong(rhythm)) {
     noun = rhythm.noun; id = rhythm.id;
-    adj = strong(what[0]) ? what[0].adj : '';
+    also = strong(what[0]) ? what[0].noun : '';
     line = `You were on Instagram ${rhythm.when}.`;
   } else {
-    id = 'quiet'; noun = 'Quiet Observer';
-    adj = 'Low-Key';
+    id = 'quiet'; noun = 'Just Here to Look';
     line = 'You see everything, say just enough, and never let the app run your year.';
   }
-  if (adj && noun.toLowerCase().includes(adj.toLowerCase().split('-')[0])) adj = ''; // no "Night-Owl Night Shift"
 
   // rhythm sentence, unless the name already is the rhythm
   const whenLine = rhythm && strong(rhythm) && rhythm.id !== id && rhythm.when ? ` Mostly ${rhythm.when}.` : '';
@@ -187,8 +186,8 @@ export function persona(D) {
   const stamps = evidence.filter((s) => s.id !== id).slice(0, 3).map((s) => s.stamp);
   if (stamps.length < 2 && lead?.stamp && strong(lead)) stamps.unshift(lead.stamp);
   return {
-    id, noun, adj,
-    name: `The ${adj ? `${adj} ` : ''}${noun}`,
+    id, noun, also,
+    name: noun,
     line: line + extra,
     traits: stamps.slice(0, 3),
     side: what[1] && strong(what[1]) ? what[1].noun : null,
