@@ -339,6 +339,21 @@ import { slides, derive, fmt } from './slides.js';
       const need = Math.max(el.scrollWidth, ...[...el.querySelectorAll('.reveal > span')].map((x) => x.scrollWidth));
       if (need > avail + 1) el.style.fontSize = `${parseFloat(getComputedStyle(el).fontSize) * (avail / need) * 0.98}px`;
     });
+    // a list that has to fit the box it sits in: drop items from the end and say how many were left out
+    root.querySelectorAll('[data-trim]').forEach((list) => {
+      const box = list.parentElement;
+      list.querySelector('.more')?.remove();
+      const items = [...list.children];
+      items.forEach((c) => (c.hidden = false));
+      const last = [...box.children].filter((c) => getComputedStyle(c).position !== 'absolute').pop();
+      const floor = () => box.clientHeight - parseFloat(getComputedStyle(box).paddingBottom) + 1;
+      let shown = items.length, more = null;
+      while (last.offsetTop + last.offsetHeight > floor() && shown > 3) {
+        items[--shown].hidden = true;
+        if (!more) { more = document.createElement('span'); more.className = `${items[0].className} more`; list.append(more); }
+        more.textContent = `+${items.length - shown} more`;
+      }
+    });
   }
 
   // ---------- entrance choreography ----------

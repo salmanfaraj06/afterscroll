@@ -220,6 +220,8 @@ img{max-width:100%;display:block}
 .dossier-head{display:flex;justify-content:space-between;gap:3cqw;font:700 13px var(--text);border-bottom:2px solid var(--ink);padding-bottom:2.4cqw}
 .dossier .labels{display:flex;flex-wrap:wrap;gap:1.8cqw}
 .dossier .label{border:1.5px solid color-mix(in srgb,var(--ink) 70%,transparent);border-radius:999px;padding:.28em .7em;font:600 clamp(13px,3.6cqw,16px)/1.2 var(--text)}
+.dossier .label[hidden]{display:none}
+.dossier .label.more{border-style:dashed;color:#141011a0}
 .dossier small{margin-top:auto;font:500 13px/1.35 var(--text);color:#141011a0}
 .stamp-big{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-11deg);border:.11em solid var(--tomato);border-radius:.14em;padding:.1em .32em .06em;color:var(--tomato);background:color-mix(in srgb,#fff 50%,transparent);font:900 clamp(32px,13cqw,72px)/1 var(--disp);font-stretch:75%;letter-spacing:.01em;text-transform:uppercase;pointer-events:none}
 

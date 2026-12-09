@@ -270,7 +270,7 @@ export const slides = [
       <h2 class="h">${reveal("Instagram's")}${reveal('file on you')}</h2>
       <div class="dossier grow" data-a>
         <div class="dossier-head"><span>Ad profile</span><span>@${esc(D.profile.username)}</span></div>
-        <div class="labels">${D.adClean.map((c) => `<span class="label">${esc(c)}</span>`).join('')}</div>
+        <div class="labels" data-trim>${D.adClean.map((c) => `<span class="label">${esc(c)}</span>`).join('')}</div>
         <small>Built from your activity, ${D.places.length} places of interest, and ${fmt(D.totals.adsSeen)} ads in your last ${D.windows.adsSeen?.days || 10} days alone.</small>
         <div class="stamp-big" data-slam>Incomplete</div>
       </div>
