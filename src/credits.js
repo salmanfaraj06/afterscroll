@@ -5,7 +5,7 @@ export const CREDITS = {
   links: [
     { label: 'Website', url: 'https://salmanfr.dev' },
     { label: 'GitHub', url: 'https://github.com/salmanfaraj06' },
-    { label: 'LinkedIn', url: '' }, // e.g. https://www.linkedin.com/in/your-handle
-    { label: 'Instagram', url: 'https://www.instagram.com/salmaaan.fr' },
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/salmanfaraj/' },
+    { label: 'Instagram', url: 'https://www.instagram.com/salmaaan.fr/' },
   ],
 };

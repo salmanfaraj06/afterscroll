@@ -1,12 +1,14 @@
 # Afterscroll
 
+**Try it: [afterscroll.pages.dev](https://afterscroll.pages.dev)**
+
 **Your Instagram year, rebuilt from your own data.** Drop the export Instagram gives you and get a tap-through story: the hour you couldn't put the phone down, your number one chat, the emoji you sent most, the word you typed most, what the ad system thinks you are, and a poster to share.
 
 Everything runs in your browser. The zip is never uploaded, there is no server, no account, no analytics and no AI. Fonts are bundled with the page.
 
 If you like it, **[star the repo](https://github.com/salmanfaraj06/afterscroll)** so other people can find it.
 
-Built by [Salman Faraj](https://salmanfr.dev) · [GitHub](https://github.com/salmanfaraj06) · [Instagram](https://www.instagram.com/salmaaan.fr)
+Built by [Salman Faraj](https://salmanfr.dev) · [LinkedIn](https://www.linkedin.com/in/salmanfaraj/) · [GitHub](https://github.com/salmanfaraj06) · [Instagram](https://www.instagram.com/salmaaan.fr/)
 
 Independent project, not affiliated with Instagram or Meta.
 
@@ -72,3 +74,7 @@ The bars are a judgement of "a lot", not statistics about other people, so the c
 ## Privacy
 
 There is no backend. The page reads the files with the File API, keeps the results in memory, and forgets them when the tab closes. Saving a card renders it to a PNG on your device. Don't commit real exports to a fork: `private/` is git-ignored for local testing.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

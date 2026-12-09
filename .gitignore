@@ -1,3 +1,5 @@
 node_modules
 dist
 private
+.wrangler
+.DS_Store
