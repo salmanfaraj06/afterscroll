@@ -544,11 +544,29 @@ export function play(D, slides, { onExit, start } = {}) {
   // render a node to a PNG, then share it (phones) or download it (desktop)
   let canShareFiles = false;
   try { canShareFiles = !!navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] }) && matchMedia('(pointer: coarse)').matches; } catch { canShareFiles = false; }
+  // place the render on a 1080x1920 (9:16) canvas so it fills an Instagram story exactly
+  async function toStory(raw, node) {
+    const W = 1080, H = 1920;
+    let bg = 'transparent', n = node;
+    while (n && (bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)')) { bg = getComputedStyle(n).backgroundColor; n = n.parentElement; }
+    if (node.id === 'poster') { n = node.parentElement; while (n) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') { bg = c; break; } n = n.parentElement; } }
+    const img = await createImageBitmap(raw);
+    const px = node.id === 'poster' ? 70 : 0, py = node.id === 'poster' ? 250 : 0; // clear of Instagram's top/bottom bars
+    const k = Math.min((W - px * 2) / img.width, (H - py * 2) / img.height);
+    const w = Math.round(img.width * k), h = Math.round(img.height * k);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : '#141011'; g.fillRect(0, 0, W, H);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, Math.round((W - w) / 2), Math.round((H - h) / 2), w, h);
+    return new Promise((r, j) => c.toBlob((b) => (b ? r(b) : j(new Error('Could not render this card as a PNG.'))), 'image/png'));
+  }
   async function exportImage(node, name) {
     const { toBlob } = await import('html-to-image');
     await document.fonts.ready;
-    const blob = await toBlob(node, { pixelRatio: Math.max(2, 1080 / node.clientWidth), filter: (n) => !n.classList?.contains('actions') });
-    if (!blob) throw new Error('Could not render this card as a PNG.');
+    const raw = await toBlob(node, { pixelRatio: Math.max(2, 1080 / node.clientWidth), filter: (n) => !n.classList?.contains('actions') });
+    if (!raw) throw new Error('Could not render this card as a PNG.');
+    const blob = await toStory(raw, node);
     if (canShareFiles) {
       await navigator.share({ files: [new File([blob], name, { type: 'image/png' })], title: `Afterscroll ’${D.year % 100}` });
       return 'shared';
