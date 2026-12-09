@@ -11,7 +11,7 @@
     "edge": "node scripts/edge.mjs",
     "audit": "node scripts/audit.mjs",
     "population": "node scripts/population.mjs",
-    "deploy": "vite build && wrangler pages deploy dist --project-name afterscroll --branch main"
+    "deploy": "vite build && npx --yes wrangler pages deploy dist --project-name afterscroll --branch main"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
