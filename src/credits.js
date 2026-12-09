@@ -3,7 +3,6 @@ export const CREDITS = {
   name: 'Salman Faraj',
   repo: 'https://github.com/salmanfaraj06/afterscroll',
   links: [
-    { label: 'Website', url: 'https://salmanfr.dev' },
     { label: 'GitHub', url: 'https://github.com/salmanfaraj06' },
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/salmanfaraj/' },
     { label: 'Instagram', url: 'https://www.instagram.com/salmaaan.fr/' },

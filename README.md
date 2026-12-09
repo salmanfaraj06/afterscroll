@@ -8,7 +8,7 @@ Everything runs in your browser. The zip is never uploaded, there is no server, 
 
 If you like it, **[star the repo](https://github.com/salmanfaraj06/afterscroll)** so other people can find it.
 
-Built by [Salman Faraj](https://salmanfr.dev) · [LinkedIn](https://www.linkedin.com/in/salmanfaraj/) · [GitHub](https://github.com/salmanfaraj06) · [Instagram](https://www.instagram.com/salmaaan.fr/)
+Built by Salman Faraj · [LinkedIn](https://www.linkedin.com/in/salmanfaraj/) · [GitHub](https://github.com/salmanfaraj06) · [Instagram](https://www.instagram.com/salmaaan.fr/)
 
 Independent project, not affiliated with Instagram or Meta.
 

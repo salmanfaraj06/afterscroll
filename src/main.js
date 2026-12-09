@@ -180,7 +180,7 @@ function cleanup() {
   $('makerName').textContent = `Built by ${CREDITS.name}.`;
   $('starLink').href = CREDITS.repo;
   $('socials').innerHTML = links.map((l) => `<li>${a(l)}</li>`).join('');
-  $('footBy').innerHTML = `Built by ${links[0] ? a({ ...links[0], label: CREDITS.name }) : esc(CREDITS.name)} · <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Source on GitHub</a>`;
+  $('footBy').innerHTML = `Built by ${esc(CREDITS.name)} · <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Source on GitHub</a>`;
   $('readyBy').innerHTML = `Afterscroll is open source. Like it? <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Star it on GitHub</a>.`;
 })();
 
