@@ -280,12 +280,22 @@ for tdir in glob.glob(str(EXPORT / 'your_instagram_activity/messages/inbox/*')):
                         'reels': t['reels'], 'group': len(parts) > 2, 'months': len(t['months'])})
 threads.sort(key=lambda x: -x['total'])
 busiest_dm_day = dm_day.most_common(1)[0] if dm_day else (None, 0)
+# one value per calendar day, Jan 1 to the last day in the export
+dm_daily = []
+if dm_day:
+    d0 = datetime(YEAR, 1, 1, tzinfo=TZ)
+    last = max(dm_day)
+    while d0.strftime('%Y-%m-%d') <= last:
+        dm_daily.append(dm_day.get(d0.strftime('%Y-%m-%d'), 0))
+        d0 += timedelta(days=1)
 
 # ---------- discovery & algorithm ----------
 searches = (load('logged_information/recent_searches/word_or_phrase_searches.json') or {}).get('searches_keyword', [])
 search_terms = [fix(s['string_map_data']['Search']['value']) for s in searches]
 music = []
 for s in load('your_instagram_activity/saved/saved_music.json') or []:
+    if not in_year(s.get('timestamp', 0)):
+        continue
     music.append({'title': lv(s, 'Title'), 'artist': lv(s, 'Artist').replace(';', ', ')})
 cats = load('ads_information/instagram_ads_and_businesses/other_categories_used_to_reach_you.json') or {}
 ad_cats = [fix(v['value']) for x in cats.get('label_values', []) for v in x.get('vec', [])]
@@ -369,6 +379,7 @@ data = {
     'nightShare': round(night / all_events, 3) if all_events else 0,
     'busiestDay': {'date': busiest_day[0], 'n': busiest_day[1]},
     'busiestDmDay': {'date': busiest_dm_day[0], 'n': busiest_dm_day[1]},
+    'dmDaily': dm_daily,
     'creators': {'liked': top(liked_by, 8), 'watched': top(watched_by, 8), 'saved': top(saved_by, 6),
                  'stories': top(stories_by, 6), 'storyLiked': top(story_liked_by, 5),
                  'loyal': {'handle': loyal[0][0], 'months': len(loyal[0][1]), 'likes': liked_by[loyal[0][0]]} if loyal else None,
