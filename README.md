@@ -12,6 +12,46 @@ Built by Salman Faraj · [LinkedIn](https://www.linkedin.com/in/salmanfaraj/) ·
 
 Independent project, not affiliated with Instagram or Meta.
 
+## The cards
+
+The story has up to 23 cards in five chapters. Each card shows only when your export has enough data for it, so most people see fewer.
+
+| Chapter | Card | What it shows |
+|---|---|---|
+| Prologue | **Cover** | A moving wall of your own story photos (or your top hashtags, emoji and words), your handle and the year |
+| | **First message** | The first message you typed that year, as a chat bubble, with how many more followed |
+| The scroll | **Likes** | Every like as a dot, likes per day, and the share that were reels |
+| | **Clock** | Your activity around a 24-hour clock: your peak hour, how much happened between 10 PM and 4 AM, your quietest hour |
+| | **Year** | Likes, messages, saves and stories month by month; your loudest month and busiest single day |
+| | **Creators** | The account you liked most, the next five, how many accounts got a like, and the one you liked in the most separate months |
+| | **Tags** | The hashtags in your feed against the hashtags in what you saved |
+| | **Searches** | Your search history, typed out in a search bar |
+| | **Audience** | Stories watched, with an estimate for the full year when Instagram kept only a few weeks; stories liked, polls answered, comments |
+| The inbox | **Inbox** | Every message as a day-by-day calendar, sent vs received, replies per message, silent days, your loudest day |
+| | **Person** | Your number one chat (or group chat), its share of your inbox, who carried it, and the next four |
+| | **Timing** | How fast you reply compared with your top one-to-one chat, how many conversations you start, your longest run of days in a row with one chat, and your funniest chat |
+| | **Language** | The emoji you sent most, raining down; your most-used reaction; the word you typed most |
+| | **Reels** | Reels traded in DMs, in and out, and the chat that shared the most |
+| | **Texting age** | How old you text, guessed from about 30 typing habits and judged against the people you chat with; your generation, theirs, and the message that gave you away |
+| The camera | **Stories** | Stories posted, a strip of your photos, stories per month, and which way your camera faced |
+| | **Posts** | Your newest posts with their photos and captions, and how often you post |
+| | **Faces** | New accounts you followed against new followers |
+| | **Unfollows** | How many accounts you unfollowed and in which months, against new follows. Counts only, never names. Instagram doesn't say who unfollowed you, so this card doesn't either |
+| | **Music** | The songs you saved |
+| The mirror | **Algorithm** | Instagram's ad-interest profile on you, stamped *Incomplete*, and what it missed |
+| | **Type** | Your Instagram personality type, with the evidence (see [Your type](#your-type)) |
+| | **Summary** | A poster of your year to save or share |
+
+## Features
+
+- **Bring your export any way.** Drop the zip, several zips at once (split exports), an unzipped folder, or pick them with a button. Multi-GB zips are read lazily.
+- **Pick the year.** The latest year shows first; other years with enough activity can be picked on the ready screen.
+- **Story player.** Tap the right side to go forward and the left to go back, hold to pause, or use the arrow keys, Space and Esc. Progress bars are grouped by chapter, and motion is reduced when your device asks for it.
+- **Save or share any card.** Each card saves as a 1080×1920 image sized for an Instagram story. On phones it opens the share sheet.
+- **Hide friends' names.** The eye button next to Save swaps chat names for initials (Maya becomes "M."), on screen and in the saved image.
+- **Clear errors.** An HTML-format export, a broken zip, a file that isn't an Instagram export, or too little activity each get a message saying what to do.
+- **Demo year.** `?demo` plays a fictional year with stock photos, no export needed.
+
 ## Get your export
 
 1. In the Instagram app: your profile → **☰** → **Settings and activity** → **Meta Account** (Accounts Centre on some phones) → **Your information and permissions** → **Export your information** → **Create export**. On a computer, [this page](https://accountscenter.instagram.com/info_and_permissions/dyi/) goes straight there after you log in.
