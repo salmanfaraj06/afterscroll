@@ -205,12 +205,14 @@ function cleanup() {
 // ---------- the landing's little cards ----------
 (function decorate() {
   const clock = $('mclock');
+  if (clock) {
   const shape = [5, 3, 1.4, 0.6, 0.15, 0.2, 0.8, 2.2, 3, 3.2, 3.4, 3.6, 4.4, 4, 3.6, 3.8, 4.2, 4.8, 5.4, 6.2, 6.8, 7.4, 8.2, 7];
   const max = Math.max(...shape);
   clock.innerHTML = shape.map((v, h) => {
     const a = (h / 24) * Math.PI * 2 - Math.PI / 2, r0 = 20, r1 = 20 + (v / max) * 36;
     return `<line x1="${60 + r0 * Math.cos(a)}" y1="${60 + r0 * Math.sin(a)}" x2="${60 + r1 * Math.cos(a)}" y2="${60 + r1 * Math.sin(a)}" stroke="${h === 22 ? 'var(--blush)' : 'currentColor'}" stroke-opacity="${h === 22 ? 1 : 0.25 + 0.6 * (v / max)}" stroke-width="6" stroke-linecap="round"/>`;
   }).join('') + '<circle cx="60" cy="60" r="4" fill="var(--blush)"/>';
+  }
 
   // the fan leans toward the pointer
   const fan = $('fan');
