@@ -20,6 +20,7 @@ const count = (n) => `<span data-count="${Math.round(n)}">${fmt(n)}</span>`;
 const reveal = (text, cls = '', attrs = '') => `<span class="reveal"><span class="${cls}"${attrs}>${text}</span></span>`;
 const stretch = (text, cls = '') => reveal(text, cls, ' data-stretch');
 const pct = (x) => `${Math.round(x * 100)}%`;
+const monogram = (name) => { const t = String(name).trim(); return esc((t.match(/\p{L}/u)?.[0] ?? [...t][0] ?? '?').toLocaleUpperCase()); };
 
 export function derive(raw) {
   const D = structuredClone(raw);
@@ -250,17 +251,28 @@ export const slides = [
     html: (D) => {
       const rest = D.threads.slice(1, 5);
       const max = rest[0]?.total || 1;
+      const len = [...D.top.name.trim()].length;
       return `
-      <p class="k" data-a>Your number one ${D.top.group ? 'group chat' : 'conversation'}</p>
-      <div class="person${[...D.top.name.trim()].length > 26 ? ' xlong' : [...D.top.name.trim()].length > 13 ? ' long' : ''}" data-fit>${stretch(esc(D.top.name.trim()))}</div>
-      <p class="p" data-a><b>${fmt(D.top.total)}</b> messages. <span class="mark">${pct(D.topShare)}</span> of your whole inbox lived in this one chat.${D.topIsMostEven ? ' It was also your most even conversation: nobody carried it.' : ''}</p>
-      <div class="grow"></div>
-      <div class="split slim" data-a>
-        <div class="a" style="flex:${Math.max(1, D.top.sent)}" data-grow><small>You</small><strong>${fmt(D.top.sent)}</strong></div>
-        <div class="b" style="flex:${Math.max(1, D.top.received)}" data-grow><small>${D.top.group ? 'Everyone else' : 'Them'}</small><strong>${fmt(D.top.received)}</strong></div>
+      <div class="pc-head">
+        <span class="pc-badge" data-a>№ 1 ${D.top.group ? 'group chat' : 'conversation'}</span>
+        <div class="pc-hero">
+          <div class="pc-id"><span class="pc-av" data-pop>${monogram(D.top.name)}</span><p class="pc-count"><strong>${count(D.top.total)}</strong> messages</p></div>
+          <div class="person${len > 26 ? ' xlong' : len > 13 ? ' long' : ''}" data-fit>${stretch(esc(D.top.name.trim()))}</div>
+        </div>
+        <p class="p pc-share" data-a><span class="mark">${pct(D.topShare)}</span> of your whole inbox lived in this one chat.${D.topIsMostEven ? ' It was also your most even conversation: nobody carried it.' : ''}</p>
+        <div class="pc-meter" data-a aria-hidden="true"><b data-grow style="width:${Math.max(2, Math.round(D.topShare * 100))}%"></b></div>
       </div>
-      <div class="grow"></div>
-      <ol class="rank" data-a>${rest.map((r, i) => `<li><span class="n">${i + 2}</span><span class="lbl">${esc(r.name)}${r.group ? ' <em>group</em>' : ''}</span><span class="v">${fmt(r.total)}</span><span class="bar"><b data-grow style="width:${(r.total / max) * 100}%"></b></span></li>`).join('')}</ol>`;
+      <div class="pc-block pc-who">
+        <p class="pc-sub" data-a>Who did the talking</p>
+        <div class="split slim" data-a>
+          <div class="a" style="flex:${Math.max(1, D.top.sent)}" data-grow><small>You</small><strong>${fmt(D.top.sent)}</strong></div>
+          <div class="b" style="flex:${Math.max(1, D.top.received)}" data-grow><small>${D.top.group ? 'Everyone else' : 'Them'}</small><strong>${fmt(D.top.received)}</strong></div>
+        </div>
+      </div>
+      <div class="pc-block">
+        <p class="pc-sub" data-a>Also near the top</p>
+        <ol class="rank pc-rank" data-a>${rest.map((r, i) => `<li><span class="n">${i + 2}</span><span class="av">${monogram(r.name)}</span><span class="lbl">${esc(r.name)}${r.group ? ' <em>group</em>' : ''}</span><span class="v">${fmt(r.total)}</span><span class="bar"><b data-grow style="width:${(r.total / max) * 100}%"></b></span></li>`).join('')}</ol>
+      </div>`;
     },
   },
   {

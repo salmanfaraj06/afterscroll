@@ -142,7 +142,7 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
       const pk = D.peakHour, peakDeg = (pk / 24) * 360;
       const labels = [0, 6, 12, 18].map((h) => {
         const x = cx + (R + 13) * Math.cos(a(h)), y = cy + (R + 13) * Math.sin(a(h));
-        return `<text x="${x}" y="${y}" font-size="13" fill="currentColor" opacity=".55" text-anchor="middle" dominant-baseline="middle">${['12a', '6a', '12p', '6p'][h / 6]}</text>`;
+        return `<text x="${x}" y="${y}" font-size="13" fill="currentColor" opacity=".82" text-anchor="middle" dominant-baseline="middle">${['12a', '6a', '12p', '6p'][h / 6]}</text>`;
       }).join('');
       svg.innerHTML = `
         <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".1"/>
@@ -151,7 +151,7 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
         <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - R + 2}" stroke="var(--ac)" stroke-width="2.5" stroke-linecap="round" style="transform-origin:${cx}px ${cy}px;transform:rotate(${peakDeg}deg)" data-hand/>
         <circle cx="${cx}" cy="${cy}" r="${r0 - 8}" fill="var(--bg)"/>
         <circle cx="${cx}" cy="${cy}" r="5" fill="var(--ac)"/>
-        <text x="${cx}" y="${cy - 18}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".6">at ${pk > 12 ? pk - 12 : pk || 12}${pk >= 12 ? 'pm' : 'am'}</text>
+        <text x="${cx}" y="${cy - 18}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".82">at ${pk > 12 ? pk - 12 : pk || 12}${pk >= 12 ? 'pm' : 'am'}</text>
         <text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ac)">${fmt(D.hourly[pk].all)}</text>`;
       if (reduced) return;
       const T = 2100;
@@ -192,7 +192,7 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
         </g>
         <g data-peak><circle cx="${px}" cy="${py}" r="7" fill="var(--ac)" stroke="currentColor" stroke-width="3"/>
         <text x="${px}" y="${py - 16}" text-anchor="${anchor}" font-size="14" font-weight="700" fill="currentColor">${fmt(D.peakMonth.all)} actions</text></g>
-        ${m.map((x, k) => (!shown.has(k) ? '' : `<text x="${X(k)}" y="${H - 4}" text-anchor="${k === 0 ? 'start' : k === n - 1 ? 'end' : 'middle'}" font-size="13" fill="currentColor" opacity="${k === pk ? 1 : 0.6}">${x.m}${k === n - 1 && D.partialLast ? ' so far' : ''}</text>`)).join('')}`;
+        ${m.map((x, k) => (!shown.has(k) ? '' : `<text x="${X(k)}" y="${H - 4}" text-anchor="${k === 0 ? 'start' : k === n - 1 ? 'end' : 'middle'}" font-size="13" fill="currentColor" opacity="${k === pk ? 1 : 0.82}">${x.m}${k === n - 1 && D.partialLast ? ' so far' : ''}</text>`)).join('')}`;
       if (reduced) return;
       const sweep = svg.querySelector('[data-sweep]');
       sweep.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 1600, delay: B + 250, easing: inOut, fill: 'both' });
@@ -216,7 +216,7 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
         ${stack(a, 0, 'var(--ac)')}${stack(b, W / 2 + 18, 'currentColor')}
         <text x="0" y="${H - 6}" font-size="14" fill="currentColor">Came in</text>
         <text x="${W / 2 + 18}" y="${H - 6}" font-size="14" fill="currentColor">Went out</text>
-        <text x="${W}" y="14" text-anchor="end" font-size="13" fill="currentColor" opacity=".6">each block = ${per} reel${per === 1 ? '' : 's'}</text>`;
+        <text x="${W}" y="14" text-anchor="end" font-size="13" fill="currentColor" opacity=".82">each block = ${per} reel${per === 1 ? '' : 's'}</text>`;
       if (reduced) return;
       svg.querySelectorAll('[data-k]').forEach((r) => {
         r.animate([{ opacity: 0, transform: `translateY(${-H * 0.6}px)` }, { opacity: 1, transform: 'none' }], { duration: 620, delay: B + 250 + +r.dataset.k * 18, easing: 'cubic-bezier(.5,0,.2,1.25)', fill: 'both' });
@@ -354,7 +354,7 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
         const first = new Date(D.year, mo, 1), len = new Date(D.year, mo + 1, 0).getDate();
         const off = (first.getDay() + 6) % 7;
         const bx = ox + (mo % mc) * (blockW + gap), by = oy + Math.floor(mo / mc) * (blockH + gap);
-        let g = `<text x="${bx}" y="${by + 12}" font-size="13" fill="currentColor" opacity=".7">${first.toLocaleDateString('en-US', { month: 'short' })}</text>`;
+        let g = `<text x="${bx}" y="${by + 12}" font-size="13" fill="currentColor" opacity=".82">${first.toLocaleDateString('en-US', { month: 'short' })}</text>`;
         for (let d = 0; d < len; d++, k++) {
           const idx = d + off, x = bx + (idx % 7) * cell, y = by + labelH + Math.floor(idx / 7) * cell;
           if (k >= days.length) { g += `<rect x="${x + 0.5}" y="${y + 0.5}" width="${s - 1}" height="${s - 1}" rx="${s * 0.25}" fill="none" stroke="currentColor" stroke-opacity=".18"/>`; continue; }
