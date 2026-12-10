@@ -1,0 +1,29 @@
+=== CAMPUS GROUP CAPTION ===
+Spotify gives you Wrapped every December. Instagram never did. So I built one 👀
+
+Afterscroll turns your Instagram data export into your year, as a story: your 2 a.m. hour, the chat that took over your inbox, how old you actually text, and what kind of Instagram person you were. Then you can save the cards and post them (or just send them to the group chat 😅).
+
+It's free, there's no login, and your file never leaves your phone. It runs in your browser, and the code is public if anyone wants to check.
+
+How to try it:
+1️⃣ Request your Instagram export now (choose JSON). Instagram can take a while to prepare it.
+2️⃣ Drop the zip on the site.
+3️⃣ Tap through your year.
+
+👉 afterscroll.pages.dev
+
+(The phones in the picture use demo data, not a real person.)
+
+Tell me what Instagram type you got, I'm curious which one wins on campus. Not affiliated with Instagram or Meta.
+
+=== BUILTLIST POST CAPTION (post only after your listing is approved) ===
+Afterscroll is now listed on BuiltList, Sri Lanka's startup directory 🇱🇰
+
+It turns your Instagram data export into your year, as a story. Free, no login, and your file never leaves your phone.
+
+If you have a minute, go check it out on BuiltList and drop an upvote. It really helps a new project get seen.
+
+🔗 builtlist.space (search "Afterscroll")
+🔗 afterscroll.pages.dev
+
+#builtinsrilanka #srilankanstartups #instagramwrapped #opensource

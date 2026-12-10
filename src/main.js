@@ -191,12 +191,13 @@ function cleanup() {
 
 // ---------- credits ----------
 (function credits() {
-  const links = CREDITS.links.filter((l) => l.url);
+  const brand = CREDITS.brand?.url ? { label: `Follow ${CREDITS.brand.handle} on Instagram`, url: CREDITS.brand.url } : null;
+  const links = [brand, ...CREDITS.links].filter((l) => l && l.url);
   const a = (l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`;
   $('makerName').textContent = `Built by ${CREDITS.name}.`;
   $('starLink').href = CREDITS.repo;
   $('socials').innerHTML = links.map((l) => `<li>${a(l)}</li>`).join('');
-  $('footBy').innerHTML = `Built by ${esc(CREDITS.name)} · <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Source on GitHub</a>`;
+  $('footBy').innerHTML = `Built by ${esc(CREDITS.name)} · <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Source on GitHub</a>${brand ? ` · ${a({ label: CREDITS.brand.handle, url: CREDITS.brand.url })}` : ''}`;
   $('codeLink').href = CREDITS.repo;
   $('readyBy').innerHTML = `Afterscroll is open source. Like it? <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Star it on GitHub</a>.`;
 })();
