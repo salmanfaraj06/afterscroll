@@ -2,7 +2,7 @@
 
 **Try it: [afterscroll.pages.dev](https://afterscroll.pages.dev)**
 
-**Your Instagram year, rebuilt from your own data.** Drop the export Instagram gives you and get a tap-through story: the hour you couldn't put the phone down, your number one chat, the emoji you sent most, the word you typed most, what the ad system thinks you are, and a poster to share.
+**A free, private Instagram Wrapped: your Instagram year in review, rebuilt from your own data.** Instagram has no built-in Wrapped that counts your own activity for the year, so Afterscroll makes one from the data export Instagram lets every user download. Drop the export Instagram gives you and get a tap-through story: the hour you couldn't put the phone down, your number one chat, the emoji you sent most, the word you typed most, what the ad system thinks you are, and a poster to share.
 
 Everything runs in your browser. The zip is never uploaded, there is no server, no account and no AI. Google Analytics counts page visits and a few product actions (export submitted, report viewed, card downloaded/shared); it receives no filenames, account details, message content, or report data. Fonts are bundled with the page.
 

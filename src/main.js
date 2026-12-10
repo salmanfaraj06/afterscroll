@@ -10,6 +10,7 @@ import { play } from './player.js';
 import { demoYear } from './demo.js';
 import { CREDITS } from './credits.js';
 import { track } from './analytics.js';
+import { QUOTES } from './quotes.js';
 
 const $ = (id) => document.getElementById(id);
 const screens = { landing: $('landing'), work: $('work'), ready: $('ready'), player: $('player') };
@@ -24,7 +25,7 @@ let stop = null;
 function show(name) {
   for (const [k, el] of Object.entries(screens)) el.hidden = k !== name;
   document.documentElement.className = name === 'player' ? 'playing' : '';
-  scrollTo(0, 0);
+  scrollTo({ top: 0, behavior: 'instant' });
 }
 
 // ---------- landing ----------
@@ -52,7 +53,14 @@ $('dir').onchange = () => {
   $('dir').value = '';
   if (items.length) open({ items });
 };
-$('demo').onclick = () => startDemo();
+$('pickHero').onclick = () => $('file').click();
+$('demo').onclick = () => { track('demo_started', { from: 'hero' }); startDemo(); };
+document.querySelectorAll('[data-demo]').forEach((b) => (b.onclick = () => { track('demo_started', { from: 'nav' }); startDemo(); }));
+// the slim top bar picks up the two hero buttons once they've scrolled out of view
+new IntersectionObserver(([e]) => $('ltop').classList.toggle('past', !e.isIntersecting && e.boundingClientRect.top < 0))
+  .observe(document.querySelector('.hero-cta'));
+// each card on the landing plays that card from the demo year
+document.querySelectorAll('[data-card]').forEach((b) => (b.onclick = () => { track('demo_started', { from: 'tile' }); startDemo(b.dataset.card); }));
 $('restart').onclick = () => { cleanup(); show('landing'); };
 
 // drop anywhere on the landing page
@@ -163,10 +171,12 @@ function startStory(startAt) {
 }
 function exitStory() {
   stop?.(); stop = null;
-  if (D?.demo) { show('landing'); D = null; return; }
+  if (D?.demo) { show('landing'); scrollTo({ top: landingY, behavior: 'instant' }); D = null; return; }
   ready(readyYears);
 }
+let landingY = 0;
 async function startDemo(startAt) {
+  landingY = screens.landing.hidden ? 0 : scrollY;
   cleanup();
   // dev only: ?demo=lk plays the fictional Sri Lankan year used for the promo video
   const year = import.meta.env.DEV && q.get('demo') === 'lk' ? (await import('./dev/lankaDemo.js')).lankaYear() : demoYear();
@@ -187,6 +197,7 @@ function cleanup() {
   $('starLink').href = CREDITS.repo;
   $('socials').innerHTML = links.map((l) => `<li>${a(l)}</li>`).join('');
   $('footBy').innerHTML = `Built by ${esc(CREDITS.name)} · <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Source on GitHub</a>`;
+  $('codeLink').href = CREDITS.repo;
   $('readyBy').innerHTML = `Afterscroll is open source. Like it? <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Star it on GitHub</a>.`;
 })();
 
@@ -197,11 +208,8 @@ function cleanup() {
   const max = Math.max(...shape);
   clock.innerHTML = shape.map((v, h) => {
     const a = (h / 24) * Math.PI * 2 - Math.PI / 2, r0 = 20, r1 = 20 + (v / max) * 36;
-    return `<line x1="${60 + r0 * Math.cos(a)}" y1="${60 + r0 * Math.sin(a)}" x2="${60 + r1 * Math.cos(a)}" y2="${60 + r1 * Math.sin(a)}" stroke="${h === 23 ? 'var(--blush)' : 'currentColor'}" stroke-opacity="${h === 23 ? 1 : 0.25 + 0.6 * (v / max)}" stroke-width="6" stroke-linecap="round"/>`;
+    return `<line x1="${60 + r0 * Math.cos(a)}" y1="${60 + r0 * Math.sin(a)}" x2="${60 + r1 * Math.cos(a)}" y2="${60 + r1 * Math.sin(a)}" stroke="${h === 22 ? 'var(--blush)' : 'currentColor'}" stroke-opacity="${h === 22 ? 1 : 0.25 + 0.6 * (v / max)}" stroke-width="6" stroke-linecap="round"/>`;
   }).join('') + '<circle cx="60" cy="60" r="4" fill="var(--blush)"/>';
-  let s = 9;
-  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  $('mcal').innerHTML = Array.from({ length: 84 }, (_, k) => `<i style="opacity:${k === 51 ? 1 : (0.25 + r() * 0.75).toFixed(2)}"${k === 51 ? ' class="pk"' : ''}></i>`).join('');
 
   // the fan leans toward the pointer
   const fan = $('fan');
@@ -214,6 +222,65 @@ function cleanup() {
     });
   }
 })();
+
+// ---------- spreading it ----------
+// Only the site's own address is shared. Nothing from anyone's export ever goes into these.
+const SHARE_TEXT = 'Instagram never made a Wrapped, so someone did. It reads your Instagram export on your own phone, nothing gets uploaded.';
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove('on'), 2200);
+}
+async function copyLink() {
+  try { await navigator.clipboard.writeText(CREDITS.site); toast('Link copied'); }
+  catch { toast(CREDITS.site); }
+  track('site_shared', { method: 'copy' });
+}
+document.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = copyLink));
+document.querySelectorAll('[data-share]').forEach((b) => (b.onclick = async () => {
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Afterscroll', text: SHARE_TEXT, url: CREDITS.site }); track('site_shared', { method: 'sheet' }); }
+    catch (e) { if (e.name !== 'AbortError') copyLink(); }
+  } else copyLink();
+}));
+$('waLink').href = `https://wa.me/?text=${encodeURIComponent(`${SHARE_TEXT} ${CREDITS.site}`)}`;
+$('xLink').href = `https://x.com/intent/post?text=${encodeURIComponent(SHARE_TEXT)}&url=${encodeURIComponent(CREDITS.site)}`;
+$('waLink').onclick = () => track('site_shared', { method: 'whatsapp' });
+$('xLink').onclick = () => track('site_shared', { method: 'x' });
+
+// a calendar reminder for when the export is ready, made right here as a file
+$('remind').onclick = () => {
+  const at = new Date(); at.setDate(at.getDate() + 1); at.setHours(19, 0, 0, 0);
+  const stamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Afterscroll//EN', 'BEGIN:VEVENT',
+    `UID:${Date.now()}@afterscroll`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(at)}`, `DTEND:${stamp(new Date(at.getTime() + 15 * 60000))}`,
+    'SUMMARY:Download your Instagram export',
+    `DESCRIPTION:The download link expires 4 days after Instagram makes it. Then drop the zip on ${CREDITS.site}`,
+    `URL:${CREDITS.site}`, 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Download your Instagram export', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), download: 'afterscroll-reminder.ics' });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  track('reminder_added');
+};
+
+// inside Instagram's, TikTok's or another app's own browser, picking a big zip is unreliable
+(function inApp() {
+  const ua = navigator.userAgent;
+  const app = /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(ua) ? 'Facebook' : /musical_ly|BytedanceWebview|TikTok/i.test(ua) ? 'TikTok'
+    : /LinkedInApp/.test(ua) ? 'LinkedIn' : /Snapchat/.test(ua) ? 'Snapchat' : /Twitter/.test(ua) ? 'X' : '';
+  if (!app) return;
+  $('inappName').textContent = app;
+  $('inapp').hidden = false;
+})();
+
+// real quotes from src/quotes.js; the section stays hidden until there are some
+if (QUOTES.length) {
+  $('quoteList').innerHTML = QUOTES.map((q) => `<li><blockquote>${esc(q.text)}</blockquote><cite>${q.url ? `<a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.who)}</a>` : esc(q.who)}</cite></li>`).join('');
+  $('quotes').hidden = false;
+}
 
 // deep links for trying things out: ?demo, ?demo&s=<card id>
 const q = new URLSearchParams(location.search);
