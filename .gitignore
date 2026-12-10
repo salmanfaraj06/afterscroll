@@ -3,3 +3,5 @@ dist
 private
 .wrangler
 .DS_Store
+brand/*.zip
+brand/social-pack-2026 */
