@@ -397,17 +397,28 @@ export async function recordReel(D, slides, { picks, hideNames = false, onProgre
 let open = false;
 let lastPicks = null; // the viewer's last choice, kept while the page is open
 
-// While a video is being made, a flag sits in sessionStorage. If the tab is killed (a phone running out of
-// memory reloads the page) the flag survives the reload, so the next time the picker opens we know it happened.
+// While a video is being made, a note ({ cards, pct }) sits in sessionStorage. If the tab is killed (a phone running
+// out of memory reloads the page) the note survives the reload, so the next time the picker opens we know it
+// happened, and how far it got.
 const RUNNING = 'afterscroll.reel';
-const setRunning = (on) => { try { on ? sessionStorage.setItem(RUNNING, '1') : sessionStorage.removeItem(RUNNING); } catch { /* storage off */ } };
-const wasKilled = () => { try { return sessionStorage.getItem(RUNNING) === '1'; } catch { return false; } };
+const setRunning = (info) => { try { info ? sessionStorage.setItem(RUNNING, JSON.stringify(info)) : sessionStorage.removeItem(RUNNING); } catch { /* storage off */ } };
+const takeKilled = () => {
+  try {
+    const raw = sessionStorage.getItem(RUNNING);
+    if (!raw) return null;
+    sessionStorage.removeItem(RUNNING);
+    const info = JSON.parse(raw);
+    return info && typeof info === 'object' ? info : {};
+  } catch { return null; }
+};
 export async function openReel(D, slides, { hideNames = false, fileStem = 'afterscroll' } = {}) {
   if (open) return;
   open = true;
   const inApp = IN_APP.test(navigator.userAgent);
-  const killed = wasKilled();
-  if (killed) { setRunning(false); track('reel_failed', { reason: 'killed' }); }
+  const killedInfo = takeKilled();
+  const killed = !!killedInfo;
+  if (killed) track('reel_killed', { cards: killedInfo.cards ?? 0, progress_pct: killedInfo.pct ?? 0 });
+  track('reel_opened', { in_app: inApp ? 'yes' : 'no', after_killed: killed ? 'yes' : 'no' });
   const dlg = document.createElement('dialog');
   dlg.className = 'reel-dlg';
   dlg.setAttribute('aria-labelledby', 'reelTitle');
@@ -421,6 +432,8 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
   let url = null, wake = null;
   let state = 'picking';  // picking | making | ready | other
   let saved = false;      // the viewer has shared or saved the finished video
+  let job = { cards: 0, pct: 0, pauses: 0, pausedAt: 0, readyAt: 0, saves: 0 }; // the current video, for analytics
+  const where = () => ({ stage: state, cards: job.cards, progress_pct: job.pct });
   const close = () => {
     ctl.abort();
     wake?.release?.().catch(() => {});
@@ -431,7 +444,7 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
   };
 
   // Closing mid-way, or with an unsaved video, would throw the work away, so ask first (right in the dialog).
-  const ask = (message, stopLabel) => {
+  const ask = (message, stopLabel, onStop) => {
     const box = dlg.querySelector('.reel-in');
     if (!box || box.querySelector('.reel-ask')) return;
     const row = box.querySelector('.reel-btns');
@@ -441,13 +454,17 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
     q.setAttribute('role', 'alert');
     q.innerHTML = `<p class="reel-p"><b>${message}</b></p><div class="reel-btns"><button class="btn" type="button" data-keep>Keep going</button><button class="btn ghost" type="button" data-stop>${stopLabel}</button></div>`;
     box.append(q);
-    q.querySelector('[data-keep]').onclick = () => { q.remove(); row.hidden = false; };
-    q.querySelector('[data-stop]').onclick = close;
+    q.querySelector('[data-keep]').onclick = () => { track('reel_stop_kept', where()); q.remove(); row.hidden = false; };
+    q.querySelector('[data-stop]').onclick = onStop;
     q.querySelector('[data-keep]').focus();
   };
+  // leaving for good before the video is saved: the viewer gave up at this stage
+  const cancelled = () => { track('reel_cancelled', where()); close(); };
   const leave = () => {
-    if (state === 'making') ask('Stop making the video? You’d have to start again.', 'Stop');
-    else if (state === 'ready' && !saved) ask('You haven’t saved it yet. Close and lose the video?', 'Close');
+    if (state === 'making') { track('reel_stop_prompt', where()); ask('Stop making the video? You’d have to start again.', 'Stop', cancelled); }
+    else if (state === 'ready' && !saved) { track('reel_stop_prompt', where()); ask('You haven’t saved it yet. Close and lose the video?', 'Close', cancelled); }
+    else if (state === 'ready') { track('reel_closed', { after: 'saved', cards: job.cards }); close(); }
+    else if (state === 'picking') cancelled();
     else close();
   };
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); leave(); });
@@ -460,26 +477,27 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
   const on = (sel, f) => dlg.querySelector(sel)?.addEventListener('click', f);
 
   const unsupported = () => {
-    track('reel_unsupported', { in_app: inApp ? 'yes' : 'no' });
+    track('reel_unsupported', { in_app: inApp ? 'yes' : 'no', reason: typeof VideoEncoder === 'undefined' ? 'no_webcodecs' : 'no_h264' });
     view(`
       <h2 class="reel-h" id="reelTitle">Videos don’t work in this browser</h2>
       <p class="reel-p">${inApp
         ? 'The app you opened this link in can’t make videos. Open <b>' + esc(SITE) + '</b> in Safari or Chrome instead (tap <b>•••</b>, then <b>Open in browser</b>). You’ll need to open your export there again.'
         : 'Your browser can’t encode video on this device. Try the latest Chrome or Safari. You can still save each card as an image.'}</p>
       <div class="reel-btns"><button class="btn" type="button" data-close>OK</button></div>`);
-    on('[data-close]', close);
+    on('[data-close]', () => { track('reel_closed', { after: 'unsupported' }); close(); });
     state = 'other';
   };
 
   const failed = (err) => {
     const background = document.hidden || /reclaim|background|inactiv/i.test(String(err?.message));
-    track('reel_failed', { reason: background ? 'background' : (err?.name || 'error').slice(0, 40) });
+    const reason = background ? 'background' : (err?.name || 'error').slice(0, 40);
+    track('reel_failed', { reason, cards: job.cards, progress_pct: job.pct });
     view(`
       <h2 class="reel-h" id="reelTitle">The video didn’t finish</h2>
       <p class="reel-p">${background ? 'It stopped when the page went to the background. Keep this page open until it’s done, then try again.' : 'Something went wrong while making it. Try again, and keep this page open until it’s done.'}</p>
       <div class="reel-btns"><button class="btn" type="button" data-retry>Try again</button><button class="btn ghost" type="button" data-close>Close</button></div>`);
-    on('[data-retry]', make);
-    on('[data-close]', close);
+    on('[data-retry]', () => { track('reel_retry', { after: reason }); make(); });
+    on('[data-close]', () => { track('reel_closed', { after: 'failed', cards: job.cards }); close(); });
     state = 'other';
   };
 
@@ -489,12 +507,14 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
     const file = new File([blob], name, { type: 'video/mp4' });
     let canShare = false;
     try { canShare = !!navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches; } catch { canShare = false; }
-    track('reel_ready', { render_s: Math.round(ms / 1000), size_mb: Math.round(blob.size / 1e5) / 10 });
+    job.readyAt = performance.now();
+    track('reel_ready', { render_s: Math.round(ms / 1000), size_mb: Math.round(blob.size / 1e5) / 10, cards: job.cards, paused_n: job.pauses, can_share: canShare ? 'yes' : 'no' });
     view(`
       <h2 class="reel-h" id="reelTitle">Your video is ready</h2>
       <video class="reel-video" src="${url}" autoplay muted loop playsinline aria-label="Preview of your Afterscroll video"></video>
       <p class="reel-p small">No sound, so you can add a song in Instagram.</p>
       <div class="reel-btns"><button class="btn" type="button" data-save>${canShare ? 'Share video' : 'Save video'}</button><button class="btn ghost" type="button" data-close>Done</button></div>`);
+    const savedWith = (method) => ({ method, cards: job.cards, seconds_to_save: Math.round((performance.now() - job.readyAt) / 1000), save_n: ++job.saves });
     state = 'ready';
     on('[data-close]', leave);
     on('[data-save]', async () => {
@@ -502,14 +522,17 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
         try {
           await navigator.share({ files: [file], title: 'My Afterscroll' });
           saved = true;
-          track('reel_saved', { method: 'shared' });
-        } catch (err) { if (err?.name !== 'AbortError') console.error(err); }
+          track('reel_saved', savedWith('shared'));
+        } catch (err) {
+          if (err?.name === 'AbortError') track('reel_share_dismissed', { cards: job.cards }); // closed the share sheet without choosing
+          else { console.error(err); track('reel_share_failed', { reason: (err?.name || 'error').slice(0, 40), cards: job.cards }); }
+        }
         return;
       }
       const a = document.createElement('a');
       a.href = url; a.download = name; a.click();
       saved = true;
-      track('reel_saved', { method: 'saved' });
+      track('reel_saved', savedWith('saved'));
     });
     dlg.querySelector('[data-save]')?.focus();
   };
@@ -554,7 +577,7 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
       lastPicks = ids.filter((id) => picked.has(id));
       make();
     });
-    on('[data-close]', close);
+    on('[data-close]', leave);
     state = 'picking';
     sync();
     dlg.querySelector('[data-make]')?.focus();
@@ -578,15 +601,31 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
     document.addEventListener('visibilitychange', onVisible);
     await keepAwake();
     const t0 = performance.now();
-    track('reel_started', { cards: picks.length });
-    setRunning(true);
+    const usual = defaultPicks(slides);
+    const planned = Math.round(reelSeconds(picks));
+    job = { cards: picks.length, pct: 0, pauses: 0, pausedAt: 0, readyAt: 0, saves: 0 };
+    track('reel_started', {
+      cards: picks.length,
+      cards_list: picks.join(',').slice(0, 100),
+      custom_picks: picks.length !== usual.length || picks.some((id) => !usual.includes(id)) ? 'yes' : 'no',
+      planned_s: planned,
+      over_60: planned > STORY_MAX ? 'yes' : 'no',
+    });
+    setRunning({ cards: picks.length, pct: 0 });
+    let nextMark = 10; // the note in sessionStorage is refreshed every 10%
     try {
       const blob = await recordReel(D, slides, {
         picks,
         hideNames,
         signal: ctl.signal,
-        onPause: (paused) => { note.textContent = paused ? 'Paused while this page is in the background. Come back to it and it carries on.' : ''; },
+        onPause: (paused) => {
+          note.textContent = paused ? 'Paused while this page is in the background. Come back to it and it carries on.' : '';
+          if (paused) { job.pauses++; job.pausedAt = performance.now(); track('reel_paused', { cards: job.cards, progress_pct: job.pct }); }
+          else track('reel_resumed', { cards: job.cards, progress_pct: job.pct, paused_s: Math.round((performance.now() - job.pausedAt) / 1000) });
+        },
         onProgress: (f) => {
+          job.pct = Math.min(100, Math.round(f * 100)); // the real share of work done, not what the bar shows
+          if (job.pct >= nextMark) { setRunning({ cards: job.cards, pct: job.pct }); nextMark = job.pct - (job.pct % 10) + 10; }
           const v = shown(Math.min(1, f));
           const p = Math.min(100, Math.floor(v * 100));
           fill.style.transform = `scaleX(${v})`;
@@ -603,7 +642,7 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
       failed(err);
     } finally {
       document.removeEventListener('visibilitychange', onVisible);
-      setRunning(false);
+      setRunning(null);
     }
   }
 

@@ -672,6 +672,7 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
         openReel(D, slides, { hideNames: hide, fileStem: fileName('x').replace(/-x\.png$/, '') });
       } catch (err) {
         console.error(err);
+        track('reel_failed', { reason: 'load_error', stage: 'opening' });
         vid.textContent = 'Try again';
       }
     });
