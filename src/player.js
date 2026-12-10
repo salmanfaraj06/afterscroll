@@ -136,6 +136,10 @@ export function play(D, slides, { onExit, start } = {}) {
         d += ` C${xm},${Y(m[k - 1].all)} ${xm},${Y(m[k].all)} ${x1},${Y(m[k].all)}`;
       }
       const pk = m.indexOf(D.peakMonth);
+      // month labels: first, last and the peak always; others every second month, never next to one already shown
+      const shown = new Set(n > 8 ? [0, n - 1, pk] : m.map((_, k) => k));
+      if (n > 8) for (let k = 2; k < n - 1; k += 2) if (![k - 1, k + 1].some((q) => shown.has(q))) shown.add(k);
+      if (D.partialLast && n > 1 && pk !== n - 2) shown.delete(n - 2);
       const px = X(pk), py = Y(D.peakMonth.all);
       const anchor = px > W * 0.7 ? 'end' : px < W * 0.3 ? 'start' : 'middle';
       svg.innerHTML = `
@@ -146,7 +150,7 @@ export function play(D, slides, { onExit, start } = {}) {
         </g>
         <g data-peak><circle cx="${px}" cy="${py}" r="7" fill="var(--ac)" stroke="currentColor" stroke-width="3"/>
         <text x="${px}" y="${py - 16}" text-anchor="${anchor}" font-size="14" font-weight="700" fill="currentColor">${fmt(D.peakMonth.all)} actions</text></g>
-        ${m.map((x, k) => ((n > 8 && k % 2 && k !== pk && k !== n - 1) || (k === n - 2 && D.partialLast) ? '' : `<text x="${X(k)}" y="${H - 4}" text-anchor="${k === 0 ? 'start' : k === n - 1 ? 'end' : 'middle'}" font-size="13" fill="currentColor" opacity="${k === pk ? 1 : 0.6}">${x.m}${k === n - 1 && D.partialLast ? ' so far' : ''}</text>`)).join('')}`;
+        ${m.map((x, k) => (!shown.has(k) ? '' : `<text x="${X(k)}" y="${H - 4}" text-anchor="${k === 0 ? 'start' : k === n - 1 ? 'end' : 'middle'}" font-size="13" fill="currentColor" opacity="${k === pk ? 1 : 0.6}">${x.m}${k === n - 1 && D.partialLast ? ' so far' : ''}</text>`)).join('')}`;
       if (reduced) return;
       const sweep = svg.querySelector('[data-sweep]');
       sweep.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 1600, delay: B + 250, easing: inOut, fill: 'both' });
@@ -457,7 +461,7 @@ export function play(D, slides, { onExit, start } = {}) {
         { opacity: 1, transform: 'translate(-50%,-50%) rotate(-11deg) scale(.92)', offset: 0.72, easing: 'ease-out' },
         { opacity: 1, transform: 'translate(-50%,-50%) rotate(-11deg) scale(1)' },
       ], { duration: 560, delay: at, fill: 'both' });
-      el.parentElement.animate([{ transform: 'none' }, { transform: 'translate(3px,2px) rotate(.4deg)' }, { transform: 'translate(-2px,-1px)' }, { transform: 'none' }], { duration: 260, delay: at + 400 });
+      (el.closest('.dossier') || el.parentElement).animate([{ transform: 'none' }, { transform: 'translate(3px,2px) rotate(.4deg)' }, { transform: 'translate(-2px,-1px)' }, { transform: 'none' }], { duration: 260, delay: at + 400 });
     });
   }
 

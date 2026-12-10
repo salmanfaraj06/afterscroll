@@ -8,6 +8,7 @@
 //   data-wipe    panel wipes up from below
 
 import { persona } from './persona.js';
+import { textingAge } from './textage.js';
 
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -46,6 +47,7 @@ export function derive(raw) {
   const f = D.firstMessage;
   D.first = f ? { ...f, label: `${MONTHS_LONG[f.month]} ${f.day}`, newYear: f.month === 0 && f.day <= 2 } : null;
   D.archetype = persona(D);
+  D.textAge = textingAge(D);
   D.traits = D.archetype.traits;
   D.searchCard = D.searchesClean.length >= 3;
   return D;
@@ -288,6 +290,51 @@ export const slides = [
       ${D.reelThread?.reels ? `<p class="p" data-a>The reel factory: <span class="mark wrap">${esc(D.reelThread.name)}</span>, with ${fmt(D.reelThread.reels)} shared.</p>` : ''}`,
   },
 
+  {
+    id: 'textage', ch: 'The inbox', theme: 't-night', dur: 11,
+    needs: (D) => !!D.textAge && D.textAge.top.length >= 2,
+    html: (D) => {
+      const A = D.textAge;
+      // the generation timeline, by birth year
+      const G = [['Boomer', 1946, 1965, 'Boomer'], ['Gen X', 1965, 1981, 'Gen X'], ['Millennial', 1981, 1997, 'Millennial'], ['Gen Z', 1997, 2013, 'Gen Z'], ['Gen Alpha', 2013, 2025, 'Alpha']];
+      const lo = 1946, hi = 2025, at = (y) => ((y - lo) / (hi - lo)) * 100;
+      const pin = Math.max(4, Math.min(96, at(A.born + 0.5)));
+      const side = pin > 72 ? 'end' : pin < 28 ? 'start' : 'mid';   // keep the label on screen
+      const circleBorn = A.circleAge == null ? null : 2026 - A.circleAge;
+      const gap = A.circleAge == null ? 0 : A.circleAge - A.age;
+      const genOn = (g) => g === A.gen || (A.gen === 'Zillennial' && (g === 'Millennial' || g === 'Gen Z'));
+      // one receipt, not a report: the single habit that moved the guess most, in the direction of the verdict
+      const tell = (A.age < 30 ? A.younger[0] : A.older[0]) || A.top[0];
+      return `
+      <div class="ta">
+        <header class="ta-verdict">
+          <p class="k" data-a>Your texting age</p>
+          <div class="ta-sent" data-a><small>I text like I’m</small><b>${count(A.age)}</b></div>
+          <h2 class="ta-gen" data-a>${esc(A.title)}</h2>
+        </header>
+
+        <section class="ta-sec">
+          <p class="ta-label" data-a>Where you land</p>
+          <div class="ta-line" data-a>
+            <div class="ta-band">
+              <div class="ta-pin ${side}" style="left:${pin}%">${avatar(D, 'ta-face')}<b class="ta-you">you</b></div>
+              ${G.map(([g, a, b, label], i) => { const l = i ? 2 : 0, r = i < G.length - 1 ? 2 : 0;   // a 4px gutter between sections, none at the ends
+                return `<span class="g${genOn(g) ? ' on' : ''}" style="left:calc(${at(a)}% + ${l}px);width:calc(${at(b) - at(a)}% - ${l + r}px)">${label}</span>`; }).join('')}
+              ${circleBorn == null ? '' : `<i class="ta-ring" style="left:${Math.max(3, Math.min(97, at(circleBorn + 0.5)))}%"></i>`}</div>
+            <div class="ta-ticks">${[1946, 1965, 1981, 1997, 2013, 2025].map((y) => `<span style="left:${at(y)}%">${y}</span>`).join('')}</div>
+          </div>
+          ${circleBorn == null ? '' : `<p class="ta-cmp" data-a><i class="ta-ring" aria-hidden="true"></i><span>The people you text sound ${A.circleAge}${gap === 0 ? ', same as you.' : `. You text <b>${Math.abs(gap)} year${Math.abs(gap) === 1 ? '' : 's'} ${gap > 0 ? 'younger' : 'older'}</b> than them.`}</span></p>`}
+        </section>
+
+        <section class="ta-sec">
+          <p class="ta-label" data-a>The giveaway</p>
+          <div class="ta-msg ${tell.side}" data-a><p>${esc(tell.text)}</p>
+            <p class="ta-effect">${tell.years < 0 ? 'Took' : 'Added'} <b>${Math.max(1, Math.round(Math.abs(tell.years)))} year${Math.max(1, Math.round(Math.abs(tell.years))) === 1 ? '' : 's'}</b> ${tell.years < 0 ? 'off' : 'to'} your texting age.</p></div>
+        </section>
+      </div>`;
+    },
+  },
+
   // ---------------- The camera ----------------
   {
     id: 'stories', ch: 'The camera', theme: 't-tomato', dur: 9,
@@ -301,8 +348,8 @@ export const slides = [
       ${imgs ? `<div class="strip-wrap" data-a><div class="strip">${imgs.map((s) => `<img src="${esc(s.src)}" alt="Story from ${esc(s.date)}">`).join('')}</div></div>` : '<div class="grow"></div>'}
       <div class="minibars" data-a>${D.storyMonths.map((n, i) => `<div class="${n === max ? 'pk' : ''}" data-rise style="height:${Math.max(4, (n / max) * 100)}%"><span>${MONTHS[i][0]}</span></div>`).join('')}</div>
       <div class="grow"></div>
-      ${D.camLogged >= 10 && D.camRatio >= 1.5 ? `<p class="p" data-a>Where your phone logged the camera, it faced the world <span class="mark">${Math.round(D.camRatio)}× more</span> than it faced you.</p>`
-        : D.camLogged >= 10 && D.camRatio <= 0.67 ? `<p class="p" data-a>Where your phone logged the camera, it faced <span class="mark">you</span> more often than the world.</p>` : ''}`;
+      ${D.camLogged >= 10 && D.camRatio >= 1.5 ? `<p class="p" data-a>Where your phone logged the camera, it faced the world <span class="mark">${Math.round(D.camRatio)}× more</span> than it faced&nbsp;you.</p>`
+        : D.camLogged >= 10 && D.camRatio <= 0.67 ? `<p class="p" data-a>Where your phone logged the camera, it faced <span class="mark">you</span> more often than the&nbsp;world.</p>` : ''}`;
     },
   },
   {
@@ -362,12 +409,12 @@ export const slides = [
       ].filter(Boolean);
       const seen = [D.places.length ? `${D.places.length} place${D.places.length === 1 ? '' : 's'} of interest` : '', D.totals.adsSeen ? `${fmt(D.totals.adsSeen)} ads in your last ${D.windows.adsSeen?.days || D.days} days alone` : ''].filter(Boolean);
       return `
-      <h2 class="h">${reveal("Instagram's")}${reveal('file on you')}</h2>
+      <h2 class="h">${reveal('Instagram’s')}${reveal('file on you')}</h2>
       <div class="dossier grow" data-a>
         <div class="dossier-head"><span>Ad profile</span><span>@${esc(D.profile.username)}</span></div>
         <div class="labels" data-trim>${D.adClean.map((c) => `<span class="label">${esc(c)}</span>`).join('')}</div>
+        <div class="stamp-zone"><div class="stamp-big" data-slam>Incomplete</div></div>
         <small>Built from your activity${seen.length ? `, ${andList(seen)}` : ''}.</small>
-        <div class="stamp-big" data-slam>Incomplete</div>
       </div>
       ${missed.length ? `<p class="p" data-a>What it missed: ${andList(missed)}.</p>` : ''}`;
     },
@@ -416,6 +463,7 @@ export const slides = [
       const cells = [
         t.likes && ['Liked', fmt(t.likes)],
         t.dmTotal && ['Messages', fmt(t.dmTotal)],
+        D.textAge && D.textAge.top.length >= 2 && ['Texting age', `${D.textAge.age}<span class="gen">${esc(D.textAge.gen)}</span>`],
         t.stories && ['Stories posted', fmt(t.stories)],
         t.saved && ['Saved for later', fmt(t.saved)],
         D.allEvents >= 100 && ['Peak hour', hourLabel(D.peakHour)],
@@ -426,11 +474,11 @@ export const slides = [
         t.comments && ['Comments', fmt(t.comments)],
         D.profile.followers && ['Followers', fmt(D.profile.followers)],
       ].filter(Boolean);
-      const grid = cells.slice(0, Math.min(8, cells.length - (cells.length % 2)));
+      const grid = cells.slice(0, Math.min(10, cells.length - (cells.length % 2)));   // 10 on tall screens; CSS drops the last row on short ones
       return `
       <div class="poster" id="poster" data-a>
         <div class="pt"><h2 class="h">Afterscroll<br><em>’${D.year % 100}</em></h2>${avatar(D)}</div>
-        <div class="grid">${grid.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+        <div class="grid">${grid.map(([k, v]) => `<div><small>${k}</small><b data-fit>${v}</b></div>`).join('')}</div>
         <div><small class="lbl">Type</small><div class="h type-name">${esc(D.archetype.name)}</div></div>
         <div class="foot"><span>@${esc(D.profile.username)}</span><span>${D.dmDaily.length && D.silentDays === 0 ? 'Not one silent day' : D.days >= 360 ? `${D.year}` : `${D.days} days`}</span></div>
         <div class="ribbon" aria-hidden="true"><i style="background:var(--tomato)"></i><i style="background:var(--cobalt)"></i><i style="background:var(--yolk)"></i><i style="background:var(--forest)"></i><i style="background:var(--blush)"></i></div>

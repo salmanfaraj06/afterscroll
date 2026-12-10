@@ -11,6 +11,7 @@
 // "not available" instead of an error. The story only shows cards whose data is there.
 
 import { fix, emojiIn, emojiKey, wordsIn, TAG_RE, SYSTEM_LINE, LAUGH_RE } from './text.js';
+import { createStyle } from './textstyle.js';
 
 export class ExportError extends Error {
   constructor(code, message) { super(message); this.code = code; }
@@ -356,10 +357,17 @@ export function summarize(raw, { year, tz }) {
   const myEmoji = new Counter(), myWords = new Counter(), myReactions = new Counter(), dmDay = new Counter();
   const emojiShape = new Map();
   let first = null;
+  // how you type, and how the people you talk to type (their norms are the local baseline)
+  const myStyle = createStyle(), circleStyle = createStyle();
   for (const th of raw.threads) {
     const s = { sent: 0, received: 0, reels: 0, months: new Set() };
+    th.messages.sort((a, b) => a.t - b.t);
+    let prev = null;
     for (const m of th.messages) {
       if (!inYear(m.t)) continue;
+      const isTyped = m.c && !SYSTEM_LINE.test(m.c) && !(m.att && /attachment|shared/i.test(m.c));
+      if (isTyped) (m.s === me ? myStyle : circleStyle).add(m.c, m.t, prev && prev.s === m.s, prev?.t);
+      prev = m;
       const c = clock(m.t);
       const mine = m.s === me;
       stamp(m.t, 'dms');
@@ -477,6 +485,7 @@ export function summarize(raw, { year, tz }) {
       comments: commentEmoji.top(5, 'e'), reactions: myReactions.top(5, 'e'), stories: reactEmoji.top(5, 'e'), emojiOnlyComments,
     },
     words: myWords.top(20, 'w'),
+    style: { me: myStyle.result(), circle: circleStyle.result() },
     firstMessage: first ? { month: firstC.mo, day: firstC.d, time: `${pad(firstC.h)}:${pad(firstC.mi)}`, weekday: WEEKDAY_LONG[firstC.wd], text: first.text } : null,
     camera: Object.fromEntries(camera),
     storyMonths,

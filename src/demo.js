@@ -1,6 +1,16 @@
 // A made-up year for the demo button: same shape as summarize() returns.
 // The person, names and handles are fictional; the photos are free stock photos (public/demo/CREDITS.md).
 
+import { createStyle } from './ingest/textstyle.js';
+
+// how the demo person (and their friends) type, fed through the real tally so the texting-age card works
+function demoStyle(lines, n, seed) {
+  const r = rng(seed), st = createStyle();
+  let t = 0, prevMine = false;
+  for (let k = 0; k < n; k++) { const gap = r() < 0.5 ? 15000 : 3600000; t += gap; st.add(lines[Math.floor(r() * lines.length)], t, prevMine, t - gap); prevMine = gap < 60000; }
+  return st.result();
+}
+
 const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -62,6 +72,10 @@ export function demoYear() {
     emoji: {
       dm: [['😂', 2031], ['😭', 1210], ['❤️', 806], ['🙏', 340], ['🔥', 210]].map(([e, count]) => ({ e, count })),
       comments: [{ e: '🔥', count: 40 }], reactions: [{ e: '😂', count: 880 }], stories: [], emojiOnlyComments: 60,
+    },
+    style: {
+      me: demoStyle(['literally dying 😭😭', 'omg wait', 'no bc why is this so me 😂', 'coming tonight?', 'honestly same', 'lmao', 'ok but tomorrow tho', 'Haha yes', 'ngl kinda mid', 'stopppp 😭', 'see you at 8', 'this is so us 😂😂', 'fr', 'im so tired', 'Yesss 🙌'], 2400, 7),
+      circle: demoStyle(['haha yes', 'lol ok', 'coming!', 'omg 😂', 'see u there', 'sounds good', 'hahaha', 'where are u', 'lol', 'nice 😂', 'tomorrow?', 'im dead 😭', 'literally same'], 3000, 9),
     },
     words: [['literally', 312], ['tonight', 240], ['honestly', 198], ['coming', 170], ['tomorrow', 151]].map(([w, count]) => ({ w, count })),
     firstMessage: { month: 0, day: 1, time: '00:04', weekday: 'Wednesday', text: 'HAPPY NEW YEAR 🎆' },

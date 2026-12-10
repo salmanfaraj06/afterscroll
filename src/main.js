@@ -29,11 +29,11 @@ function show(name) {
 
 // ---------- landing ----------
 const ERRORS = {
-  html: "This export is in <b>HTML</b>, which is Instagram's default. Make a new one: <b>Export your information → Create export</b>, set <b>Format → JSON</b>, then <b>Start export</b>. Everything else can stay the same.",
-  empty: "There's no Instagram data in that file. Make sure it's the zip Instagram emailed you.",
-  unknown: "That doesn't look like an Instagram export. Look for a zip named like <b>instagram-yourname-2026-…</b>.",
-  thin: "There isn't enough activity in this export to tell a story. An export with the date range set to <b>All time</b> works best.",
-  zip: "That zip couldn't be opened. It may still be downloading, or it got cut short: try downloading it again.",
+  html: "This export is in <b>HTML</b>, which is Instagram’s default. Make a new one: <b>Export your information → Create export</b>, set <b>Format → JSON</b>, then <b>Start export</b>. Everything else can stay the same.",
+  empty: "There’s no Instagram data in that file. Make sure it’s the zip Instagram emailed you.",
+  unknown: "That doesn’t look like an Instagram export. Look for a zip named like <b>instagram-yourname-2026-…</b>.",
+  thin: "There isn’t enough activity in this export to tell a story. An export with the date range set to <b>All time</b> works best.",
+  zip: "That zip couldn’t be opened. It may still be downloading, or it got cut short: try downloading it again.",
   crash: 'Something went wrong while reading it. Try again, or download the export again.',
 };
 function fail(code) {
