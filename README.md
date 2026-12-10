@@ -67,7 +67,7 @@ npm run dev        # http://localhost:5180
 npm run build      # static site in dist/, host it anywhere
 ```
 
-`?demo` plays a fictional year without an export; `?demo&s=clock` jumps to one card.
+`?demo` plays a fictional year without an export; `?demo&card=clock` jumps to one card.
 
 ## How it copes with everyone's export being different
 

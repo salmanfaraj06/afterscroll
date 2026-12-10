@@ -38,6 +38,7 @@ const ERRORS = {
   crash: 'Something went wrong while reading it. Try again, or download the export again.',
 };
 function fail(code) {
+  track('report_failed', { reason: ERRORS[code] ? code : 'crash' });
   show('landing');
   const e = $('err');
   e.innerHTML = ERRORS[code] || ERRORS.crash;
@@ -305,9 +306,10 @@ if (QUOTES.length) {
   $('quotes').hidden = false;
 }
 
-// deep links for trying things out: ?demo, ?demo&s=<card id>
+// deep links for trying things out: ?demo, ?demo&card=<card id>
+// (not ?s=: GA4 reads s as a site search; old ?s= links still work)
 const q = new URLSearchParams(location.search);
-if (q.has('demo')) startDemo(q.get('s'));
+if (q.has('demo')) startDemo(q.get('card') ?? q.get('s'));
 else if (import.meta.env.DEV && q.has('persona')) openPersona(q.get('persona'));
 else show('landing');
 

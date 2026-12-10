@@ -2,6 +2,9 @@
 // play() returns a stop() that removes every listener and timer it added.
 import { fmt, dotUnit, ringUnit } from './slides.js';
 import { track } from './analytics.js';
+import { CREDITS } from './credits.js';
+
+const SITE = new URL(CREDITS.site).host;
 
 // mini: a quiet, looping copy for the landing page's phone. It takes its own elements (els), has no
 // controls or key handling, and never touches the page's theme colour.
@@ -592,8 +595,28 @@ export function play(D, slides, { onExit, start, mini = false, els = null } = {}
     const g = c.getContext('2d');
     g.fillStyle = bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : '#141011'; g.fillRect(0, 0, W, H);
     g.imageSmoothingQuality = 'high';
-    g.drawImage(img, Math.round((W - w) / 2), Math.round((H - h) / 2), w, h);
+    const x = Math.round((W - w) / 2), y = Math.round((H - h) / 2);
+    g.drawImage(img, x, y, w, h);
+    if (node.id !== 'poster') stamp(g, node, x, y, w, h);
     return new Promise((r, j) => c.toBlob((b) => (b ? r(b) : j(new Error('Could not render this card as a PNG.'))), 'image/png'));
+  }
+  // write the site's address in the card's empty bottom padding, so a card shared on its own still
+  // leads back here (the poster already carries it)
+  function stamp(g, node, x, y, w, h) {
+    const foot = node.classList.contains('flush') ? node.lastElementChild || node : node;
+    const css = getComputedStyle(foot);
+    const k = w / node.clientWidth; // canvas px per CSS px
+    const band = Math.max(parseFloat(css.paddingBottom) || 0, 36) * k;
+    const size = Math.round(Math.min(30, Math.max(22, band * 0.3)));
+    const family = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || 'system-ui, sans-serif';
+    g.save();
+    g.font = `700 ${size}px ${family}`;
+    g.fillStyle = css.color;
+    g.globalAlpha = 0.6;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(SITE, x + w / 2, y + h - band / 2);
+    g.restore();
   }
   async function exportImage(node, name) {
     const { toBlob } = await import('html-to-image');
