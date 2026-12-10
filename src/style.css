@@ -57,6 +57,7 @@ img{max-width:100%;display:block}
 .tool{pointer-events:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;transition:background .2s,opacity .2s}
 .tool:hover{background:color-mix(in srgb,var(--fg) 12%,transparent)}
 .tool.busy{opacity:.4}
+.tool[aria-pressed=true]{background:var(--fg);color:var(--bg)}
 .tool:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .save-status{font:600 12px/1.2 var(--text);max-width:150px;text-align:right}
 .pause{pointer-events:auto;width:40px;height:40px;border-radius:50%;position:relative}

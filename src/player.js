@@ -38,6 +38,31 @@ export function play(D, slides, { onExit, start } = {}) {
   });
   barsEl.innerHTML = groups.map((g) => `<span class="grp" style="flex:${g.ks.length}">${g.ks.map(() => '<i><b></b></i>').join('')}</span>`).join('');
   const bars = [...barsEl.querySelectorAll('i')];
+  // friends' names → initials, on screen and so in saved images: chat titles, plus first names of
+  // one-to-one chats (cards and the type line use those). ponytail: a 1:1 chat whose first word is a
+  // common word ("The Rock") would mask that word everywhere; rare enough to accept.
+  const hideBtn = document.getElementById('hidenames');
+  let hide = false;
+  const initials = (s) => s.split(/\s+/).map((w) => w.match(/\p{L}/u)?.[0]).filter(Boolean).map((c) => `${c.toLocaleUpperCase()}.`).join(' ');
+  const masks = new Map();
+  for (const c of [...D.threads, D.streak, D.funniest]) {
+    const n = c?.name?.trim();
+    if (!n || n === 'Instagram user' || !initials(n)) continue;
+    masks.set(n, initials(n));
+    if (!c.group) masks.set(n.split(/\s+/)[0], initials(n.split(/\s+/)[0]));
+  }
+  const nameRe = masks.size && new RegExp(`(?<![\\p{L}\\p{N}])(${[...masks.keys()].sort((a, b) => b.length - a.length).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'gu');
+  function maskNames(el) {
+    if (!nameRe) return;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) {
+      const orig = n._orig ?? n.data;
+      const out = hide ? orig.replace(nameRe, (m) => masks.get(m)) : orig;
+      if (out !== n.data) { n._orig = orig; n.data = out; }
+    }
+    fit(el);
+  }
+  hideBtn.setAttribute('aria-pressed', 'false');
   const chapterName = (ch) => (ch === 'Afterscroll' ? `Afterscroll ’${D.year % 100}` : ch);
 
   const css = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
@@ -508,6 +533,7 @@ export function play(D, slides, { onExit, start } = {}) {
     el.innerHTML = s.html(D);
     host.append(el);
     buildOdometers(el);
+    if (hide) maskNames(el);
     fit(el);
     document.fonts.ready.then(() => el.isConnected && fit(el));
 
@@ -662,6 +688,15 @@ export function play(D, slides, { onExit, start } = {}) {
   }, sig);
   stage.addEventListener('pointercancel', () => { clearTimeout(holdT); if (held) setPaused(false); }, sig);
   pauseBtn.addEventListener('click', (e) => { e.stopPropagation(); setPaused(!paused); }, sig);
+  hideBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hide = !hide;
+    hideBtn.setAttribute('aria-pressed', String(hide));
+    hideBtn.setAttribute('aria-label', hide ? "Show friends' names" : "Hide friends' names");
+    if (saveStatus) saveStatus.textContent = hide ? 'Names hidden' : 'Names shown';
+    const el = host.lastElementChild;
+    if (el?.classList.contains('slide')) maskNames(el);
+  }, sig);
   closeBtn?.addEventListener('click', (e) => { e.stopPropagation(); onExit?.(); }, sig);
   document.querySelector('.nav-prev').addEventListener('click', () => go(i - 1), sig);
   document.querySelector('.nav-next').addEventListener('click', () => go(i + 1), sig);
