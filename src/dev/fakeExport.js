@@ -14,6 +14,7 @@ export const DEFAULTS = {
   likes: 3000, reelShare: 0.7, creators: 400, loyalShare: 0.02,
   saved: 150, stories: 60, posts: 6, captions: true, comments: 40, storyViews: 1500, music: 4, searches: 8, ads: 12,
   followers: 300, newFollowers: 40, following: 400, newFollows: 60,
+  unfollowed: 30, unfollowedFile: 'recently_unfollowed_profiles',
   threads: 30, dms: 8000, sentShare: 0.45, groups: 4, topShare: 0.12, topIsGroup: false, reelsInSent: 0.05, emojiRate: 0.25,
   peakHour: 19, spread: 4, weekend: 1, spikeMonth: -1, spike: 1, silentDays: 0.05,
   names: ['Maya', 'Jonah', 'Ines', 'Sam', 'Priya', 'Leo', 'Ama', 'Kenji', 'Zoe', 'Omar'],
@@ -83,6 +84,7 @@ export function fakeExport(input = {}) {
   const follow = (n, fresh) => Array.from({ length: n }, (_, k) => ({ string_list_data: [{ href: `https://www.instagram.com/f${k}`, value: `f${k}`, timestamp: k < fresh ? ts() : Math.floor(Date.UTC(S.year - 2, 3, 1) / 1000) }] }));
   if (S.followers) put('connections/followers_and_following/followers_1.json', follow(S.followers, Math.min(S.followers, S.newFollowers)));
   if (S.following) put('connections/followers_and_following/following.json', { relationships_following: follow(S.following, Math.min(S.following, S.newFollows)).map((x, k) => ({ title: `g${k}`, ...x })) });
+  if (S.unfollowed) put(`connections/followers_and_following/${S.unfollowedFile}.json`, { relationships_unfollowed_users: times(S.unfollowed).map((t, k) => ({ title: `u${k}`, string_list_data: [{ href: `https://www.instagram.com/u${k}`, value: `u${k}`, timestamp: t }] })) });
 
   // messages: one big thread (the top), groups, then a long tail
   if (S.dms && S.threads) {

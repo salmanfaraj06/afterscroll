@@ -24,6 +24,7 @@ const FILES = {
   profile: F('personal_information/personal_information\\.json', 'personal_information\\.json'),
   followers: F('followers_\\d+\\.json', 'followers\\.json'),
   following: F('following\\.json'),
+  unfollowed: F('recently_unfollowed_(profiles|accounts)\\.json'), // accounts *you* unfollowed; Instagram never says who unfollowed you
   closeFriends: F('close_friends\\.json'),
   liked: F('liked_posts\\.json'),
   likedComments: F('liked_comments\\.json'),
@@ -292,6 +293,9 @@ export function summarize(raw, { year, tz }) {
   const likedComments = (raw.likedComments || []).filter((x) => inYear(tsOf(x)));
   const postsViewed = activity('postsViewed', 'postsSeen', false);
   const adsViewed = activity('adsViewed', 'adsSeen', false);
+  const unfollowed = activity('unfollowed', 'unfollowed', false); // a window, not stamped: unfollows aren't time on the app
+  const unfollowMonths = new Array(12).fill(0);
+  for (const x of unfollowed) unfollowMonths[clock(tsOf(x)).mo]++;
 
   const reelsLiked = liked.filter((x) => hrefOf(x).includes('/reel/')).length;
   const by = (items) => { const c = new Counter(); for (const x of items) { const o = owner(x); if (o) c.add(o); } return c; };
@@ -474,6 +478,7 @@ export function summarize(raw, { year, tz }) {
       stories: myStories.length, posts: posts.length, musicSaved: music.length, searches: searches.length,
       dmSent, dmReceived: dmRecv, dmTotal: dmSent + dmRecv,
       reelsSent: reelsOut, reelsReceived: reelsIn, threads: threads.length,
+      unfollowed: unfollowed.length,
       voiceNotes, photosSent, laughs, lateNightSent: lateNight, activeDays: daily.size,
     },
     monthly: Array.from({ length: lastMonth }, (_, k) => ({ m: MONTHS[k], likes: monthly[k].get('likes') || 0, dms: monthly[k].get('dms') || 0, stories: monthly[k].get('stories') || 0, saved: monthly[k].get('saved') || 0, all: [...monthly[k].values()].reduce((a, b) => a + b, 0) })),
@@ -505,6 +510,7 @@ export function summarize(raw, { year, tz }) {
     firstMessage: first ? { month: firstC.mo, day: firstC.d, time: `${pad(firstC.h)}:${pad(firstC.mi)}`, weekday: WEEKDAY_LONG[firstC.wd], text: first.text } : null,
     camera: Object.fromEntries(camera),
     storyMonths,
+    unfollowMonths,
     searches: searches.slice(0, 10),
     music: music.slice(0, 8),
     adCategories, places,

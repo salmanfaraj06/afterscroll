@@ -410,6 +410,24 @@ export const slides = [
     },
   },
   {
+    // counts and months only: never a name, so nobody is singled out on a shared card
+    id: 'unfollows', ch: 'The camera', theme: 't-blush', dur: 8,
+    needs: (D) => (D.totals.unfollowed || 0) >= 5 && !!D.unfollowMonths,
+    html: (D) => {
+      const n = D.totals.unfollowed, um = D.unfollowMonths, max = Math.max(...um), pk = um.indexOf(max);
+      const w = D.windows.unfollowed, nf = D.profile.newFollows;
+      const since = w && w.days < D.days * 0.8 ? `since ${esc(w.from)}` : `in ${D.year}`;
+      return `
+      <p class="k" data-a>Your feed got lighter</p>
+      <div class="num">${count(n)}</div>
+      <p class="p" data-a>accounts you let go ${since}.${nf ? ` You followed <b>${fmt(nf)}</b> new ${nf === 1 ? 'one' : 'ones'}, so ${nf >= n ? 'your feed still grew' : 'you end the year following fewer'}.` : ''}</p>
+      <div class="grow"></div>
+      <div class="minibars" data-a>${um.map((x, i) => `<div class="${x === max ? 'pk' : ''}" data-rise style="height:${Math.max(4, (x / max) * 100)}%"><span>${MONTHS[i][0]}</span></div>`).join('')}</div>
+      <div class="grow"></div>
+      <p class="p" data-a>${n >= 10 && max >= n * 0.3 ? `${MONTHS_LONG[pk]} was your big clear-out: ${max} in one month. ` : ''}<span class="soft">Only accounts you unfollowed. Instagram doesn't say who unfollowed you.</span></p>`;
+    },
+  },
+  {
     id: 'music', ch: 'The camera', theme: 't-forest', dur: 8,
     needs: (D) => D.music.length >= 1,
     html: (D) => `

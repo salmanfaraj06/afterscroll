@@ -43,6 +43,8 @@ export const PERSONAS = {
   'never-silent': { silentDays: 0, dms: 30000 },
   // names and text
   'no-profile-file': { profile: false },
+  'no-unfollows': { unfollowed: 0 },
+  'old-unfollow-file': { unfollowedFile: 'recently_unfollowed_accounts', unfollowed: 8 },
   'long-names': { username: 'a.very.long.username.that.goes.on', name: 'Maximiliana Alexandrina Featherstonehaugh-Montgomery', names: ['Bartholomew Montgomery-Featherstonehaugh III', 'Anastasiya Konstantinovna Rimskaya-Korsakova'], groupNames: ['the absolutely legendary group chat that started in year seven and never died 🎉🎉🎉'] },
   'non-latin': { name: 'محمد علي', names: ['فاطمة', '李小龙', 'தமிழ்செல்வி', 'Дмитрий', '김민지'], groupNames: ['الأصدقاء', '家人群', 'நண்பர்கள்'] },
 };
