@@ -3,7 +3,4 @@ dist
 private
 .wrangler
 .DS_Store
-brand/*.zip
-brand/social-pack-2026 */
-brand/social-pack-2026/*.zip
-brand/social-pack-2026/* 2/
+/brand/
