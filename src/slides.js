@@ -520,7 +520,7 @@ function took(ms) {
   return `${Math.round(m / 60)} hours`;
 }
 
-const GENERIC_TAG =/^(fy+p+|explore|viral|trend|reel|insta|foryou)/;
+const GENERIC_TAG = /^(fy+p+|explore|viral|trend|reel|insta|foryou)/;
 function savedTags(D) {
   const feed = new Set(D.tags.feed.slice(0, 7).map((t) => t.tag));
   return D.tags.saved.filter((t) => !feed.has(t.tag) && !GENERIC_TAG.test(t.tag)).slice(0, 6);

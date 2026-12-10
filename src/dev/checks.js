@@ -30,7 +30,7 @@ export function runChecks(D) {
   if (D.starts) check('conversations you started within all started', D.starts.mine <= D.starts.all && D.starts.all <= t.dmTotal, `${D.starts.mine}/${D.starts.all}`);
   if (D.streak) check('longest streak within the year', D.streak.days >= 1 && D.streak.days <= D.days, D.streak.days);
   if (D.replyChat) check('reply chat is one-to-one with real medians', !D.replyChat.group && D.replyChat.replyMe >= 0 && D.replyChat.replyThem >= 0 && D.replyChat.replyMe <= 6 * 36e5);
-  check('reels sent within messages sent',t.reelsSent <= t.dmSent);
+  check('reels sent within messages sent', t.reelsSent <= t.dmSent);
   check('night share is a fraction', D.nightShare >= 0 && D.nightShare <= 1);
   check('peak hour is the busiest hour', !D.allEvents || D.hourly.every((h) => h.all <= D.hourly[D.peakHour].all));
   check('busiest message day matches the calendar', !D.busiestDmDay || D.busiestDmDay.n === Math.max(...D.dmDaily));

@@ -463,6 +463,8 @@ body.dragging .dropveil{opacity:1}
 
 /* long and non-Latin names: wrap or truncate, never run off the card */
 .mark.wrap{white-space:normal;overflow-wrap:anywhere}
+/* a yellow emoji (✨ ⭐ 🌟) vanishes on a yellow mark: a faint ink edge brings it back; dark letters barely change */
+.mark{text-shadow:0 0 1px color-mix(in srgb,var(--ink) 70%,transparent),0 0 .5px color-mix(in srgb,var(--ink) 70%,transparent)}
 .rank .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trait{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .person,.mega,.h.wide{overflow-wrap:anywhere}
