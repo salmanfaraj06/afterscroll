@@ -823,6 +823,4 @@ html{scroll-behavior:smooth}
 .poster .sig .as-mark{width:1.6em;height:1.6em;margin:0;vertical-align:0}
 
 /* hero: the real card screens, captured from the app itself */
-.ps img,.back-card img{display:block;width:100%;height:100%;object-fit:cover}
-.back-card{padding:0;overflow:hidden;background:var(--paper)}
-.back-card img{object-position:50% 44%}
+.ps img{display:block;width:100%;height:100%;object-fit:cover}
