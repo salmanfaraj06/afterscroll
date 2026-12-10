@@ -32,6 +32,7 @@ export function derive(raw) {
   const bal = (x) => Math.min(x.sent, x.received) / Math.max(1, Math.max(x.sent, x.received));
   D.topIsMostEven = !!D.top && D.threads.length > 2 && D.threads.every((x) => bal(x) <= bal(D.top));
   D.reelThread = [...D.threads].sort((a, b) => b.reels - a.reels)[0];
+  D.replyChat = D.threads.find((x) => !x.group && x.nReplyMe >= 10 && x.nReplyThem >= 10) || null;
   D.peakMonth = D.monthly.reduce((a, b) => (b.all > a.all ? b : a), D.monthly[0] || { m: 'Jan', all: 0 });
   const sm = D.storyMonths.indexOf(Math.max(...D.storyMonths));
   D.storyPeak = { month: MONTHS_LONG[sm], n: D.storyMonths[sm] };
@@ -263,6 +264,28 @@ export const slides = [
     },
   },
   {
+    id: 'timing', ch: 'The inbox', theme: 't-cobalt', dur: 9,
+    needs: (D) => !!D.replyChat,
+    html: (D) => {
+      const c = D.replyChat, who = esc(c.name.trim().split(/\s+/)[0]);
+      const same = took(c.replyMe) === took(c.replyThem);
+      const st = D.starts?.all >= 20 ? D.starts : null, sk = D.streak?.days >= 3 ? D.streak : null, fun = D.funniest;
+      const every = fun && Math.round(fun.total / fun.laughs);
+      const rows = [
+        st && [`${pct(st.mine / st.all)}`, `of your conversations were started by you, after ${GAP_H}+ hours of quiet`],
+        sk && [count(sk.days), `days in a row talking to <span class="mark wrap">${esc(sk.name)}</span>`],
+        fun && [count(fun.laughs), `laughs in <span class="mark wrap">${esc(fun.name)}</span>, your funniest chat: ${every >= 2 ? `one every ${every} messages` : 'nearly one a message'}`],
+      ].filter(Boolean);
+      return `
+      <p class="k" data-a>Reply speed, with ${who}</p>
+      <h2 class="h">${reveal(same ? 'You both reply in' : 'You reply in')}${reveal(`<span class="ac">${took(c.replyMe)}</span>.`)}</h2>
+      <p class="p" data-a>${same ? 'Perfectly matched.' : `${who} takes <b>${took(c.replyThem)}</b>.`} <span class="soft">The typical reply, across ${fmt(c.nReplyMe + c.nReplyThem)} of them.</span></p>
+      <div class="grow"></div>
+      ${rows.length ? `<div class="ledger" data-a>${rows.map(([n, l]) => `<div><span class="num mid">${n}</span><span class="lbl">${l}</span></div>`).join('')}</div>` : ''}
+      <div class="grow"></div>`;
+    },
+  },
+  {
     id: 'language', ch: 'The inbox', theme: 't-yolk', dur: 9,
     needs: (D) => (D.emoji.dm[0]?.count || 0) >= 10,
     html: (D) => {
@@ -488,7 +511,16 @@ export const slides = [
   },
 ];
 
-const GENERIC_TAG = /^(fy+p+|explore|viral|trend|reel|insta|foryou)/;
+// a reply time in words; replies are under 6 hours by definition (extract.js GAP)
+const GAP_H = 6;
+function took(ms) {
+  const m = Math.round(ms / 6e4);
+  if (m < 1) return 'under a minute';
+  if (m < 90) return `${m} minute${m === 1 ? '' : 's'}`;
+  return `${Math.round(m / 60)} hours`;
+}
+
+const GENERIC_TAG =/^(fy+p+|explore|viral|trend|reel|insta|foryou)/;
 function savedTags(D) {
   const feed = new Set(D.tags.feed.slice(0, 7).map((t) => t.tag));
   return D.tags.saved.filter((t) => !feed.has(t.tag) && !GENERIC_TAG.test(t.tag)).slice(0, 6);

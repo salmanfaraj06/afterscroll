@@ -359,17 +359,26 @@ export function summarize(raw, { year, tz }) {
   let first = null;
   // how you type, and how the people you talk to type (their norms are the local baseline)
   const myStyle = createStyle(), circleStyle = createStyle();
+  let startsMine = 0, startsAll = 0, streak = null, funniest = null;
+  const GAP = 6 * 36e5; // 6 quiet hours: the next message starts a new conversation, not a reply
+  const median = (xs) => (xs.length ? xs.sort((a, b) => a - b)[xs.length >> 1] : null);
   for (const th of raw.threads) {
     const s = { sent: 0, received: 0, reels: 0, months: new Set() };
+    const replyMe = [], replyThem = [];
+    let prev = null, run = 0, best = 0, lastDay = -2, thLaughs = 0;
     th.messages.sort((a, b) => a.t - b.t);
-    let prev = null;
     for (const m of th.messages) {
       if (!inYear(m.t)) continue;
       const isTyped = m.c && !SYSTEM_LINE.test(m.c) && !(m.att && /attachment|shared/i.test(m.c));
       if (isTyped) (m.s === me ? myStyle : circleStyle).add(m.c, m.t, prev && prev.s === m.s, prev?.t);
-      prev = m;
       const c = clock(m.t);
       const mine = m.s === me;
+      if (!prev || m.t - prev.t > GAP) { startsAll++; if (mine) startsMine++; }
+      else if (m.s !== prev.s) (mine ? replyMe : replyThem).push(m.t - prev.t);
+      prev = m;
+      const di = dayIndex(c.y, c.mo, c.d);
+      if (di !== lastDay) { run = di === lastDay + 1 ? run + 1 : 1; lastDay = di; if (run > best) best = run; }
+      if (m.c && !SYSTEM_LINE.test(m.c)) thLaughs += (m.c.toLocaleLowerCase().match(LAUGH_RE) || []).length;
       stamp(m.t, 'dms');
       dmDay.add(dayKey(c));
       s.months.add(c.mo);
@@ -394,7 +403,12 @@ export function summarize(raw, { year, tz }) {
       }
     }
     const total = s.sent + s.received;
-    if (total) threads.push({ name: th.title || 'Instagram user', total, sent: s.sent, received: s.received, reels: s.reels, group: new Set(th.participants).size > 2, months: s.months.size });
+    if (!total) continue;
+    const name = th.title || 'Instagram user', group = new Set(th.participants).size > 2;
+    threads.push({ name, total, sent: s.sent, received: s.received, reels: s.reels, group, months: s.months.size,
+      replyMe: median(replyMe), replyThem: median(replyThem), nReplyMe: replyMe.length, nReplyThem: replyThem.length });
+    if (best > (streak?.days || 0)) streak = { name, days: best, group };
+    if (total >= 100 && thLaughs >= 20 && thLaughs / total > (funniest ? funniest.laughs / funniest.total : 0)) funniest = { name, laughs: thLaughs, total, group };
   }
   threads.sort((a, b) => b.total - a.total);
 
@@ -480,6 +494,8 @@ export function summarize(raw, { year, tz }) {
     tags: { feed: tagFeed.top(14, 'tag'), saved: tagSaved.top(12, 'tag') },
     threads: threads.slice(0, 8),
     groups: threads.filter((x) => x.group).length,
+    starts: { mine: startsMine, all: startsAll },
+    streak, funniest,
     emoji: {
       dm: myEmoji.top(8, 'e').map((x) => ({ ...x, e: emojiShape.get(x.e) || x.e })),
       comments: commentEmoji.top(5, 'e'), reactions: myReactions.top(5, 'e'), stories: reactEmoji.top(5, 'e'), emojiOnlyComments,

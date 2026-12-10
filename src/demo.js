@@ -61,7 +61,7 @@ export function demoYear() {
       saved: ['recipes', 'typography', 'lisbon', 'workout', 'houseplants'].map((tag, k) => ({ tag, count: 40 - k * 5 })),
     },
     threads: [
-      { name: 'Maya', total: 3120, sent: 1490, received: 1630, reels: 410, group: false, months: 12 },
+      { name: 'Maya', total: 3120, sent: 1490, received: 1630, reels: 410, group: false, months: 12, replyMe: 4 * 6e4, replyThem: 11 * 6e4, nReplyMe: 1180, nReplyThem: 1240 },
       { name: 'the flat ✨', total: 2240, sent: 610, received: 1630, reels: 520, group: true, months: 12 },
       { name: 'Jonah', total: 1310, sent: 640, received: 670, reels: 180, group: false, months: 11 },
       { name: 'running club', total: 880, sent: 190, received: 690, reels: 40, group: true, months: 9 },
@@ -69,6 +69,9 @@ export function demoYear() {
       { name: 'Sam', total: 420, sent: 210, received: 210, reels: 60, group: false, months: 7 },
     ],
     groups: 7,
+    starts: { mine: 1140, all: 2010 },
+    streak: { name: 'Maya', days: 41 },
+    funniest: { name: 'the flat ✨', laughs: 610, total: 2240, group: true },
     emoji: {
       dm: [['😂', 2031], ['😭', 1210], ['❤️', 806], ['🙏', 340], ['🔥', 210]].map(([e, count]) => ({ e, count })),
       comments: [{ e: '🔥', count: 40 }], reactions: [{ e: '😂', count: 880 }], stories: [], emojiOnlyComments: 60,
