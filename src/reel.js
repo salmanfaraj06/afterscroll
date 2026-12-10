@@ -13,7 +13,23 @@ import { esc } from './slides.js';
 const W = 1080, H = 1920;          // the video, in pixels: an Instagram story exactly
 const SW = 432, SH = 768;          // the hidden stage, in CSS pixels: 9:16, a large phone's width, exactly 2.5× smaller
 const FPS = 30;
+
+// The progress bar front-loads: the first 30% of the work fills 68% of the bar, and the last 70% fill the
+// remaining 32%. Early good news keeps people waiting (Conrad et al., "First impressions matter", 2005), and the
+// tail still moves steadily, because a bar that looks stuck feels longer (Harrison et al., 2007). It only ever
+// goes up and reaches 100% when the video is done.
+const FAST_AT = 0.3, FAST_TO = 0.68;
+const shown = (f) => (f <= FAST_AT ? (f * FAST_TO) / FAST_AT : FAST_TO + ((f - FAST_AT) * (1 - FAST_TO)) / (1 - FAST_AT));
 const SITE = new URL(CREDITS.site).host;
+
+// Roughly how long one frame of each card takes to draw (ms). A busy card costs ten times a quiet one, so the
+// bar counts work done rather than frames done; otherwise it crawls through the heavy cards and races the light ones.
+const FRAME_COST = {
+  cover: 100, first: 50, likes: 55, clock: 35, year: 20, creators: 20, tags: 16, searches: 22, audience: 105,
+  inbox: 195, person: 75, timing: 50, language: 80, reels: 110, textage: 65, stories: 110, posts: 40, faces: 50,
+  unfollows: 40, music: 35, algorithm: 17, type: 77, summary: 37, outro: 20,
+};
+const DEFAULT_COST = 60;
 
 // cards worth showing, best first; unless the viewer picks, the reel takes the first four they have, plus their type
 const PICKS = ['textage', 'clock', 'person', 'year', 'tags', 'likes', 'searches', 'creators', 'inbox', 'timing', 'language', 'reels', 'audience', 'stories', 'faces', 'music', 'posts', 'unfollows', 'algorithm', 'first'];
@@ -132,6 +148,11 @@ function virtualClock() {
   };
 }
 
+// Safari (iPhones above all) keeps a canvas's memory until much later than Chrome does, and every frame makes a
+// fresh 1080×1920 one. Shrinking a canvas to nothing frees it at once; without this a phone runs out of memory
+// partway through and the tab is killed.
+const release = (c) => { c.width = c.height = 0; };
+
 // ---------- images: small copies, so every frame stays light ----------
 async function shrink(src, longSide, cache) {
   const key = `${src}|${longSide}`;
@@ -146,7 +167,9 @@ async function shrink(src, longSide, cache) {
     const g = c.getContext('2d');
     g.imageSmoothingQuality = 'high';
     g.drawImage(im, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.86);
+    const url = c.toDataURL('image/jpeg', 0.86);
+    release(c);
+    return url;
   })().catch(() => src);
   cache.set(key, p);
   return p;
@@ -207,17 +230,35 @@ function addStamp(el) {
   el.append(s);
 }
 
+// resolves when the page is in front again (rejects if the job is cancelled meanwhile)
+const comesBack = (signal) => new Promise((resolve, reject) => {
+  const cleanup = () => { document.removeEventListener('visibilitychange', visible); signal?.removeEventListener('abort', cancelled); };
+  const visible = () => { if (!document.hidden) { cleanup(); resolve(); } };
+  const cancelled = () => { cleanup(); reject(new DOMException('Canceled', 'AbortError')); };
+  document.addEventListener('visibilitychange', visible);
+  signal?.addEventListener('abort', cancelled);
+});
+
 /**
  * Record the reel. Resolves with an MP4 Blob.
- * onProgress(fraction) is called as frames are made; signal cancels.
+ * onProgress(fraction) is called as frames are made, with the estimated share of the work done (not of the frames);
+ * onPause(true/false) when the page goes to the background (it waits there, and carries on when it is back);
+ * signal cancels.
  */
-export async function recordReel(D, slides, { picks, hideNames = false, onProgress = () => {}, signal } = {}) {
+export async function recordReel(D, slides, { picks, hideNames = false, onProgress = () => {}, onPause = () => {}, signal } = {}) {
   const [{ Output, Mp4OutputFormat, BufferTarget, CanvasSource, QUALITY_HIGH }, { getFontEmbedCSS }, shot] = await Promise.all([import('mediabunny'), import('html-to-image'), import('modern-screenshot')]);
   const plan = reelPlan(slides, picks);
   const starts = [];
   let total = 0;
   for (const p of plan) { starts.push(total); total += p.hold * 1000; }
   const frames = Math.round((total / 1000) * FPS);
+  // the work done once each frame is made, as a share of the whole
+  const workDone = [];
+  for (let k = 0, c = 0, sum = 0; k < frames; k++) {
+    while (c + 1 < plan.length && starts[c + 1] <= (k * 1000) / FPS + 0.001) c++;
+    sum += FRAME_COST[plan[c].slide.id] ?? DEFAULT_COST;
+    workDone.push(sum);
+  }
 
   // a light copy of the year for the cover's photo wall: a couple of dozen photos is all it can show
   const Dv = { ...D, images: D.images.slice(0, 24) };
@@ -305,6 +346,8 @@ export async function recordReel(D, slides, { picks, hideNames = false, onProgre
     let card = -1, drawn = false;
     for (let k = 0; k < frames; k++) {
       if (signal?.aborted) throw new DOMException('Canceled', 'AbortError');
+      // a page in the background gets frozen or throttled by the browser: wait for it to come back, then carry on
+      if (document.hidden) { onPause(true); await comesBack(signal); onPause(false); }
       const t = (k * 1000) / FPS;
       // the next card starts on the frame where its time comes
       let changed = false;
@@ -326,15 +369,16 @@ export async function recordReel(D, slides, { picks, hideNames = false, onProgre
       // a still frame is drawn once and reused
       if (!drawn || changed || moving || clock.busy() || fresh) {
         // Safari can drop images and fonts the first time it draws something new: draw it twice then
-        if (fresh || !drawn) await shot.domToCanvas(ctx).catch(() => {});
+        if (fresh || !drawn) await shot.domToCanvas(ctx).then(release, () => {});
         const c = await shot.domToCanvas(ctx);
         g.clearRect(0, 0, W, H);
         g.drawImage(c, 0, 0, W, H);
+        release(c);
         grain?.(g);
         drawn = true;
       }
       await source.add(k / FPS, 1 / FPS);
-      onProgress((k + 1) / frames);
+      onProgress(workDone[k] / workDone[frames - 1]);
     }
     source.close();
     await output.finalize();
@@ -352,10 +396,18 @@ export async function recordReel(D, slides, { picks, hideNames = false, onProgre
 // ---------- the dialog: picking the cards, making it, then sharing it ----------
 let open = false;
 let lastPicks = null; // the viewer's last choice, kept while the page is open
+
+// While a video is being made, a flag sits in sessionStorage. If the tab is killed (a phone running out of
+// memory reloads the page) the flag survives the reload, so the next time the picker opens we know it happened.
+const RUNNING = 'afterscroll.reel';
+const setRunning = (on) => { try { on ? sessionStorage.setItem(RUNNING, '1') : sessionStorage.removeItem(RUNNING); } catch { /* storage off */ } };
+const wasKilled = () => { try { return sessionStorage.getItem(RUNNING) === '1'; } catch { return false; } };
 export async function openReel(D, slides, { hideNames = false, fileStem = 'afterscroll' } = {}) {
   if (open) return;
   open = true;
   const inApp = IN_APP.test(navigator.userAgent);
+  const killed = wasKilled();
+  if (killed) { setRunning(false); track('reel_failed', { reason: 'killed' }); }
   const dlg = document.createElement('dialog');
   dlg.className = 'reel-dlg';
   dlg.setAttribute('aria-labelledby', 'reelTitle');
@@ -367,6 +419,8 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
 
   const ctl = new AbortController();
   let url = null, wake = null;
+  let state = 'picking';  // picking | making | ready | other
+  let saved = false;      // the viewer has shared or saved the finished video
   const close = () => {
     ctl.abort();
     wake?.release?.().catch(() => {});
@@ -375,7 +429,32 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
     dlg.remove();
     open = false;
   };
-  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+
+  // Closing mid-way, or with an unsaved video, would throw the work away, so ask first (right in the dialog).
+  const ask = (message, stopLabel) => {
+    const box = dlg.querySelector('.reel-in');
+    if (!box || box.querySelector('.reel-ask')) return;
+    const row = box.querySelector('.reel-btns');
+    row.hidden = true;
+    const q = document.createElement('div');
+    q.className = 'reel-ask';
+    q.setAttribute('role', 'alert');
+    q.innerHTML = `<p class="reel-p"><b>${message}</b></p><div class="reel-btns"><button class="btn" type="button" data-keep>Keep going</button><button class="btn ghost" type="button" data-stop>${stopLabel}</button></div>`;
+    box.append(q);
+    q.querySelector('[data-keep]').onclick = () => { q.remove(); row.hidden = false; };
+    q.querySelector('[data-stop]').onclick = close;
+    q.querySelector('[data-keep]').focus();
+  };
+  const leave = () => {
+    if (state === 'making') ask('Stop making the video? You’d have to start again.', 'Stop');
+    else if (state === 'ready' && !saved) ask('You haven’t saved it yet. Close and lose the video?', 'Close');
+    else close();
+  };
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); leave(); });
+  // desktop browsers also warn before a refresh or tab close while it's being made
+  const unloadGuard = (e) => { if (state === 'making') { e.preventDefault(); e.returnValue = ''; } };
+  window.addEventListener('beforeunload', unloadGuard);
+  ctl.signal.addEventListener('abort', () => window.removeEventListener('beforeunload', unloadGuard));
 
   const view = (html) => { dlg.innerHTML = `<div class="reel-in">${html}</div>`; };
   const on = (sel, f) => dlg.querySelector(sel)?.addEventListener('click', f);
@@ -389,6 +468,7 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
         : 'Your browser can’t encode video on this device. Try the latest Chrome or Safari. You can still save each card as an image.'}</p>
       <div class="reel-btns"><button class="btn" type="button" data-close>OK</button></div>`);
     on('[data-close]', close);
+    state = 'other';
   };
 
   const failed = (err) => {
@@ -400,6 +480,7 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
       <div class="reel-btns"><button class="btn" type="button" data-retry>Try again</button><button class="btn ghost" type="button" data-close>Close</button></div>`);
     on('[data-retry]', make);
     on('[data-close]', close);
+    state = 'other';
   };
 
   const ready = (blob, ms) => {
@@ -414,17 +495,20 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
       <video class="reel-video" src="${url}" autoplay muted loop playsinline aria-label="Preview of your Afterscroll video"></video>
       <p class="reel-p small">No sound, so you can add a song in Instagram.</p>
       <div class="reel-btns"><button class="btn" type="button" data-save>${canShare ? 'Share video' : 'Save video'}</button><button class="btn ghost" type="button" data-close>Done</button></div>`);
-    on('[data-close]', close);
+    state = 'ready';
+    on('[data-close]', leave);
     on('[data-save]', async () => {
       if (canShare) {
         try {
           await navigator.share({ files: [file], title: 'My Afterscroll' });
+          saved = true;
           track('reel_saved', { method: 'shared' });
         } catch (err) { if (err?.name !== 'AbortError') console.error(err); }
         return;
       }
       const a = document.createElement('a');
       a.href = url; a.download = name; a.click();
+      saved = true;
       track('reel_saved', { method: 'saved' });
     });
     dlg.querySelector('[data-save]')?.focus();
@@ -437,6 +521,7 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
     const min = Math.min(MIN_PICKS, ids.length);
     view(`
       <h2 class="reel-h" id="reelTitle">Pick your cards</h2>
+      ${killed ? '<p class="reel-p reel-warn" role="status">Last time the video stopped partway, most likely because the phone ran out of memory. Try fewer cards, and keep this page open and in front until it’s done.</p>' : ''}
       <p class="reel-p small" id="reelHint">Your cover, poster and ending are always in. Pick at least ${min} more. More cards make a longer video, and it takes longer to make.</p>
       <div class="reel-picks" role="group" aria-labelledby="reelTitle" aria-describedby="reelHint">
         ${ids.map((id) => `<button type="button" class="reel-pick ${esc(theme[id] || 't-paper')}" data-id="${esc(id)}" aria-pressed="false"><span>${esc(NAMES[id])}</span><i aria-hidden="true"></i></button>`).join('')}
@@ -470,6 +555,7 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
       make();
     });
     on('[data-close]', close);
+    state = 'picking';
     sync();
     dlg.querySelector('[data-make]')?.focus();
   };
@@ -478,23 +564,32 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
     const picks = lastPicks || defaultPicks(slides);
     view(`
       <h2 class="reel-h" id="reelTitle">Making your video</h2>
-      <p class="reel-p">About 30 seconds of your cards, made on this device. Keep this page open until it’s done.</p>
+      <p class="reel-p">Your cards, made on this device. Keep this page in front until it’s done. If you switch away it waits, and carries on when you’re back.</p>
       <div class="reel-bar" role="progressbar" aria-label="Video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b></b></div>
       <p class="reel-pct" aria-hidden="true">0%</p>
+      <p class="reel-p small reel-note" role="status"></p>
       <div class="reel-btns"><button class="btn ghost" type="button" data-close>Cancel</button></div>`);
-    on('[data-close]', close);
-    const bar = dlg.querySelector('.reel-bar'), fill = bar.firstElementChild, pct = dlg.querySelector('.reel-pct');
-    try { wake = await navigator.wakeLock?.request('screen'); } catch { wake = null; }
+    state = 'making';
+    on('[data-close]', leave);
+    const bar = dlg.querySelector('.reel-bar'), fill = bar.firstElementChild, pct = dlg.querySelector('.reel-pct'), note = dlg.querySelector('.reel-note');
+    // the screen lock is dropped whenever the page goes to the background: ask for it again when it's back
+    const keepAwake = async () => { try { wake?.release?.().catch(() => {}); wake = await navigator.wakeLock?.request('screen'); } catch { wake = null; } };
+    const onVisible = () => { if (!document.hidden && state === 'making') keepAwake(); };
+    document.addEventListener('visibilitychange', onVisible);
+    await keepAwake();
     const t0 = performance.now();
     track('reel_started', { cards: picks.length });
+    setRunning(true);
     try {
       const blob = await recordReel(D, slides, {
         picks,
         hideNames,
         signal: ctl.signal,
+        onPause: (paused) => { note.textContent = paused ? 'Paused while this page is in the background. Come back to it and it carries on.' : ''; },
         onProgress: (f) => {
-          const p = Math.min(100, Math.floor(f * 100));
-          fill.style.transform = `scaleX(${f})`;
+          const v = shown(Math.min(1, f));
+          const p = Math.min(100, Math.floor(v * 100));
+          fill.style.transform = `scaleX(${v})`;
           bar.setAttribute('aria-valuenow', String(p));
           pct.textContent = `${p}%`;
         },
@@ -506,6 +601,9 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
       if (err?.name === 'AbortError' || ctl.signal.aborted) return;
       console.error(err);
       failed(err);
+    } finally {
+      document.removeEventListener('visibilitychange', onVisible);
+      setRunning(false);
     }
   }
 
