@@ -48,6 +48,7 @@ The story has up to 23 cards in five chapters. Each card shows only when your ex
 - **Pick the year.** The latest year shows first; other years with enough activity can be picked on the ready screen.
 - **Story player.** Tap the right side to go forward and the left to go back, hold to pause, or use the arrow keys, Space and Esc. Progress bars are grouped by chapter, and motion is reduced when your device asks for it.
 - **Save or share any card.** Each card saves as a 1080×1920 image sized for an Instagram story. On phones it opens the share sheet.
+- **Save a video.** The last card's Save video button makes a 1080×1920 MP4 of the cards you pick (at least 5; about 30 s by default), with the poster and a "make yours" ending. It is made on your device, one frame at a time, so it takes a minute or more; it has no sound, so you can add a song in Instagram. Browsers without H.264 video encoding get a hint instead.
 - **Hide friends' names.** The eye button next to Save swaps chat names for initials (Maya becomes "M."), on screen and in the saved image.
 - **Clear errors.** An HTML-format export, a broken zip, a file that isn't an Instagram export, or too little activity each get a message saying what to do.
 - **Demo year.** `?demo` plays a fictional year with stock photos, no export needed.
@@ -107,13 +108,14 @@ The bars are a judgement of "a lot", not statistics about other people, so the c
 | `src/ingest/text.js` | text repair, emoji, hashtags, stop words |
 | `src/slides.js` | the cards: what each needs and its markup |
 | `src/player.js` | story player, charts, motion, saving cards as images |
+| `src/reel.js` | the video: card picker, frame-by-frame recorder, MP4 encoding (loaded only when asked for) |
 | `src/main.js` | landing page, reading progress, ready screen |
 | `src/demo.js` | the fictional demo year |
 | `src/credits.js` | author links shown on the page |
 
 ## Privacy
 
-There is no backend. The page reads the files with the File API, keeps the results in memory, and forgets them when the tab closes. Saving a card renders it to a PNG on your device. Google Analytics records only coarse actions and the selected card ID; a completed share-sheet action does not tell us whether or where the image was later posted. Don't commit real exports to a fork: `private/` is git-ignored for local testing.
+There is no backend. The page reads the files with the File API, keeps the results in memory, and forgets them when the tab closes. Saving a card renders it to a PNG on your device, and saving the video makes the MP4 on your device too. Google Analytics records only coarse actions and the selected card ID; a completed share-sheet action does not tell us whether or where the image was later posted. Don't commit real exports to a fork: `private/` is git-ignored for local testing.
 
 ## License
 

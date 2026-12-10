@@ -6,9 +6,20 @@ import { CREDITS } from './credits.js';
 
 const SITE = new URL(CREDITS.site).host;
 
+// the real clock; the video recorder (reel.js) passes its own so it can step time frame by frame
+const REAL = {
+  now: () => performance.now(),
+  raf: (f) => requestAnimationFrame(f),
+  timeout: (f, ms) => setTimeout(f, ms),
+  clear: (t) => clearTimeout(t),
+};
+
 // mini: a quiet, looping copy for the landing page's phone. It takes its own elements (els), has no
 // controls or key handling, and never touches the page's theme colour.
-export function play(D, slides, { onExit, start, mini = false, els = null } = {}) {
+// clock / reducedMotion / hideNames / autoStart: for the video recorder, which drives the cards itself
+// (stop.go) on its own clock, always with motion, and with names hidden if the viewer hid them.
+export function play(D, slides, { onExit, start, mini = false, els = null, clock = null, reducedMotion = null, hideNames = false, autoStart = true } = {}) {
+  const T = clock || REAL;
   const $ = (id) => (els ? els[id] : document.getElementById(id));
   const life = new AbortController();
   const sig = { signal: life.signal };
@@ -23,7 +34,7 @@ export function play(D, slides, { onExit, start, mini = false, els = null } = {}
   host.innerHTML = '';
   chapEl.textContent = '';
   stage.classList.remove('paused');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = reducedMotion ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ease = 'cubic-bezier(.2,.85,.25,1)';
   const expo = 'cubic-bezier(.16,1,.3,1)';
   const inOut = 'cubic-bezier(.76,0,.24,1)';
@@ -48,7 +59,7 @@ export function play(D, slides, { onExit, start, mini = false, els = null } = {}
   // one-to-one chats (cards and the type line use those). ponytail: a 1:1 chat whose first word is a
   // common word ("The Rock") would mask that word everywhere; rare enough to accept.
   const hideBtn = $('hidenames');
-  let hide = false;
+  let hide = !!hideNames;
   const initials = (s) => s.split(/\s+/).map((w) => w.match(/\p{L}/u)?.[0]).filter(Boolean).map((c) => `${c.toLocaleUpperCase()}.`).join(' ');
   const masks = new Map();
   for (const c of [...D.threads, D.streak, D.funniest]) {
@@ -82,14 +93,14 @@ export function play(D, slides, { onExit, start, mini = false, els = null } = {}
   };
   const loop = (cv, ms, frame) => {
     if (reduced) return frame(1);
-    const t0 = performance.now() + B;
+    const t0 = T.now() + B;
     const step = (t) => {
       if (!cv.isConnected) return;
       const p = Math.max(0, Math.min(1, (t - t0) / ms));
       frame(p, t - t0);
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) T.raf(step);
     };
-    requestAnimationFrame(step);
+    T.raf(step);
   };
 
   // ---------- graphics ----------
@@ -119,7 +130,7 @@ export function play(D, slides, { onExit, start, mini = false, els = null } = {}
     // 24-hour clock; a hand sweeps the day and lands on the peak hour
     clock(svg) {
       const W = svg.clientWidth, H = svg.clientHeight;
-      const cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 24, r0 = R * 0.34;
+      const cx = W / 2, cy = H / 2, R = Math.max(10, Math.min(W, H) / 2 - 24), r0 = R * 0.34; // a hidden copy measures 0
       const max = Math.max(...D.hourly.map((h) => h.all));
       const a = (h) => (h / 24) * Math.PI * 2 - Math.PI / 2;
       const bw = ((Math.PI * 2) / 24) * 0.62;
@@ -374,7 +385,7 @@ export function play(D, slides, { onExit, start, mini = false, els = null } = {}
       const text = typed.dataset.text;
       typed.textContent = '';
       const t0 = B + 500, per = Math.max(35, Math.min(85, 1300 / text.length));
-      [...text].forEach((c, k) => setTimeout(() => { if (typed.isConnected) typed.textContent += c; }, t0 + k * per));
+      [...text].forEach((c, k) => T.timeout(() => { if (typed.isConnected) typed.textContent += c; }, t0 + k * per));
       el.querySelectorAll('.history li').forEach((li, k) =>
         li.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: t0 + text.length * per + 200 + k * 120, easing: expo, fill: 'both' }));
     },
@@ -498,18 +509,18 @@ export function play(D, slides, { onExit, start, mini = false, els = null } = {}
 
   // ---------- navigation ----------
   function schedule(ms) {
-    clearTimeout(timer);
+    T.clear(timer);
     left = ms;
     if (!ms || reduced || paused) return;
-    startedAt = performance.now();
-    timer = setTimeout(() => go(mini ? (i + 1) % slides.length : i + 1), ms);
+    startedAt = T.now();
+    timer = T.timeout(() => go(mini ? (i + 1) % slides.length : i + 1), ms);
   }
 
   function setPaused(v) {
     paused = v;
     stage.classList.toggle('paused', v);
     pauseBtn?.setAttribute('aria-label', v ? 'Play' : 'Pause');
-    if (v) { clearTimeout(timer); left -= performance.now() - startedAt; }
+    if (v) { T.clear(timer); left -= T.now() - startedAt; }
     else schedule(left);
   }
 
@@ -551,14 +562,14 @@ export function play(D, slides, { onExit, start, mini = false, els = null } = {}
       document.documentElement.className = `playing ${s.theme}`;
       document.querySelector('meta[name=theme-color]').content = css(el, '--bg');
     };
-    clearTimeout(swapT);
+    T.clear(swapT);
     const wiping = old?.classList.contains('slide') && !reduced;
     if (wiping) {
       const R = Math.hypot(Math.max(o.x, W - o.x), Math.max(o.y, H - o.y)) + 4;
       el._wipe = el.animate([{ clipPath: `circle(0px at ${o.x}px ${o.y}px)` }, { clipPath: `circle(${R}px at ${o.x}px ${o.y}px)` }], { duration: 860, easing: inOut });
       old.animate([{ transform: 'none', opacity: 1 }, { transform: `scale(.9) translateX(${-dir * 5}%)`, opacity: 0.35 }], { duration: 860, easing: inOut, fill: 'forwards' });
       el._wipe.finished.then(() => old.remove(), () => {});
-      swapT = setTimeout(swap, 330);
+      swapT = T.timeout(swap, 330);
     } else { if (old) old.remove(); swap(); }
     B = wiping ? 280 : 0;
 
@@ -569,12 +580,12 @@ export function play(D, slides, { onExit, start, mini = false, els = null } = {}
     });
     const nb = bars[i].firstChild; nb.style.animation = 'none'; void nb.offsetWidth; nb.style.animation = '';
 
-    requestAnimationFrame(() => {
+    T.raf(() => {
       el.querySelectorAll('[data-chart]').forEach((c) => charts[c.dataset.chart]?.(c, el));
       el.querySelectorAll('[data-scene]').forEach((c) => scenes[c.dataset.scene]?.(c));
       enter(el);
     });
-    if (s.id === 'summary') wireSummary(el);
+    if (s.id === 'summary' && !mini) wireSummary(el);
     schedule(s.dur * 1000);
   }
 
@@ -652,6 +663,18 @@ export function play(D, slides, { onExit, start, mini = false, els = null } = {}
 
   function wireSummary(el) {
     el.querySelector('#again').addEventListener('click', (e) => { e.stopPropagation(); go(0); });
+    // the highlight reel as an MP4, made on this device (reel.js loads only when asked for)
+    const vid = el.querySelector('#video');
+    vid?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      try {
+        const { openReel } = await import('./reel.js');
+        openReel(D, slides, { hideNames: hide, fileStem: fileName('x').replace(/-x\.png$/, '') });
+      } catch (err) {
+        console.error(err);
+        vid.textContent = 'Try again';
+      }
+    });
     const btn = el.querySelector('#save');
     const idle = canShareFiles ? 'Share' : 'Save image';
     btn.textContent = idle;
@@ -749,24 +772,27 @@ export function play(D, slides, { onExit, start, mini = false, els = null } = {}
       el.querySelectorAll('[data-chart]').forEach((c) => charts[c.dataset.chart]?.(c, el));
     }, 150);
   });
-  ro.observe(stage);
+  if (!clock) ro.observe(stage); // a recorder's stage never resizes, and a redraw on real time would break its frames
 
   if (!mini) window.__afterscroll = { go, slides: slides.map((s) => s.id) }; // debug hook for layout checks
 
   // preload images and fonts, then start
-  [D.profile.avatar, ...D.storyMedia.map((s) => s.src), ...D.posts.flatMap((p) => p.images)].filter(Boolean).forEach((src) => { const im = new Image(); im.src = src; });
-  Promise.all(['900 100px "Archivo Variable"', '800 100px "Archivo Variable"', '500 16px "Instrument Sans Variable"', '700 16px "Instrument Sans Variable"'].map((f) => document.fonts.load(f).catch(() => null)))
-    .then(() => document.fonts.ready)
-    .then(() => { if (!life.signal.aborted) go(Math.max(0, slides.findIndex((s) => s.id === start))); });
+  if (autoStart) {
+    [D.profile.avatar, ...D.storyMedia.map((s) => s.src), ...D.posts.flatMap((p) => p.images)].filter(Boolean).forEach((src) => { const im = new Image(); im.src = src; });
+    Promise.all(['900 100px "Archivo Variable"', '800 100px "Archivo Variable"', '500 16px "Instrument Sans Variable"', '700 16px "Instrument Sans Variable"'].map((f) => document.fonts.load(f).catch(() => null)))
+      .then(() => document.fonts.ready)
+      .then(() => { if (!life.signal.aborted) go(Math.max(0, slides.findIndex((s) => s.id === start))); });
+  }
 
   function stop() {
     life.abort();
     ro.disconnect();
-    clearTimeout(timer); clearTimeout(swapT); clearTimeout(holdT); clearTimeout(rz);
+    T.clear(timer); T.clear(swapT); clearTimeout(holdT); clearTimeout(rz);
     host.innerHTML = '';
     i = -1;
     if (!mini) document.documentElement.className = '';
   }
   stop.pause = (v) => { if (i >= 0 && v !== paused) setPaused(v); };
+  stop.go = (n) => go(n);
   return stop;
 }

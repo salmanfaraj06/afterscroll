@@ -524,7 +524,7 @@ export const slides = [
         <div class="foot"><span>@${esc(D.profile.username)}</span><span>${D.dmDaily.length && D.silentDays === 0 ? 'Not one silent day' : D.days >= 360 ? `${D.year}` : `${D.days} days`}</span></div>
         <div class="ribbon" aria-hidden="true"><i style="background:var(--tomato)"></i><i style="background:var(--cobalt)"></i><i style="background:var(--yolk)"></i><i style="background:var(--forest)"></i><i style="background:var(--blush)"></i></div>
       </div>
-      <div class="actions" data-a><button class="btn" id="save">Save image</button><button class="btn ghost" id="again">Watch again</button></div>`;
+      <div class="actions" data-a><button class="btn" id="save">Save image</button><button class="btn" id="video">Save video</button><button class="btn ghost again" id="again" aria-label="Watch again"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.6h4.6"/></svg></button></div>`;
     },
   },
 ];
