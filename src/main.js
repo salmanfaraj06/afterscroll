@@ -202,18 +202,38 @@ function cleanup() {
   $('readyBy').innerHTML = `Afterscroll is open source. Like it? <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Star it on GitHub</a>.`;
 })();
 
+// ---------- the hero phone plays real cards from the demo year ----------
+// Same slides, same motion as the story: a mini copy of the stage, drawn at the real 390px width and
+// scaled down to fit the phone. It pauses while off screen and sits still for reduced motion.
+function heroPhone() {
+  const screen = document.querySelector('.ph-screen');
+  if (!screen) return;
+  const mini = $('stage').cloneNode(true);
+  mini.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+  for (const a of ['id', 'tabindex', 'aria-live']) mini.removeAttribute(a);
+  mini.className = 'stage mini';
+  mini.setAttribute('aria-hidden', 'true');
+  mini.inert = true;
+  screen.replaceChildren(mini);
+  const place = () => {
+    const k = screen.clientWidth / 390;
+    mini.style.cssText = `width:390px;height:${screen.clientHeight / k}px;transform:scale(${k})`;
+  };
+  place();
+  new ResizeObserver(place).observe(screen);
+  const Dm = derive(demoYear());
+  const all = storyFor(Dm);
+  const list = ['textage', 'clock', 'type'].map((id) => all.find((s) => s.id === id)).filter(Boolean);
+  const stopHero = play(Dm, list, {
+    mini: true,
+    els: { stage: mini, slides: mini.querySelector('.slides'), bars: mini.querySelector('.bars'), chap: mini.querySelector('.chap') },
+  });
+  new IntersectionObserver(([e]) => stopHero.pause(!e.isIntersecting)).observe(screen);
+}
+heroPhone();
+
 // ---------- the landing's little cards ----------
 (function decorate() {
-  const clock = $('mclock');
-  if (clock) {
-  const shape = [5, 3, 1.4, 0.6, 0.15, 0.2, 0.8, 2.2, 3, 3.2, 3.4, 3.6, 4.4, 4, 3.6, 3.8, 4.2, 4.8, 5.4, 6.2, 6.8, 7.4, 8.2, 7];
-  const max = Math.max(...shape);
-  clock.innerHTML = shape.map((v, h) => {
-    const a = (h / 24) * Math.PI * 2 - Math.PI / 2, r0 = 20, r1 = 20 + (v / max) * 36;
-    return `<line x1="${60 + r0 * Math.cos(a)}" y1="${60 + r0 * Math.sin(a)}" x2="${60 + r1 * Math.cos(a)}" y2="${60 + r1 * Math.sin(a)}" stroke="${h === 22 ? 'var(--blush)' : 'currentColor'}" stroke-opacity="${h === 22 ? 1 : 0.25 + 0.6 * (v / max)}" stroke-width="6" stroke-linecap="round"/>`;
-  }).join('') + '<circle cx="60" cy="60" r="4" fill="var(--blush)"/>';
-  }
-
   // the fan leans toward the pointer
   const fan = $('fan');
   if (!reduced && matchMedia('(pointer: fine)').matches) {

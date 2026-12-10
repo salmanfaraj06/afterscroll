@@ -3,17 +3,20 @@
 import { fmt, dotUnit, ringUnit } from './slides.js';
 import { track } from './analytics.js';
 
-export function play(D, slides, { onExit, start } = {}) {
+// mini: a quiet, looping copy for the landing page's phone. It takes its own elements (els), has no
+// controls or key handling, and never touches the page's theme colour.
+export function play(D, slides, { onExit, start, mini = false, els = null } = {}) {
+  const $ = (id) => (els ? els[id] : document.getElementById(id));
   const life = new AbortController();
   const sig = { signal: life.signal };
-  const stage = document.getElementById('stage');
-  const host = document.getElementById('slides');
-  const barsEl = document.getElementById('bars');
-  const pauseBtn = document.getElementById('pause');
-  const chapEl = document.getElementById('chap');
-  const closeBtn = document.getElementById('close');
-  const saveBtn = document.getElementById('savecard');
-  const saveStatus = document.getElementById('saveStatus');
+  const stage = $('stage');
+  const host = $('slides');
+  const barsEl = $('bars');
+  const pauseBtn = $('pause');
+  const chapEl = $('chap');
+  const closeBtn = $('close');
+  const saveBtn = $('savecard');
+  const saveStatus = $('saveStatus');
   host.innerHTML = '';
   chapEl.textContent = '';
   stage.classList.remove('paused');
@@ -41,7 +44,7 @@ export function play(D, slides, { onExit, start } = {}) {
   // friends' names → initials, on screen and so in saved images: chat titles, plus first names of
   // one-to-one chats (cards and the type line use those). ponytail: a 1:1 chat whose first word is a
   // common word ("The Rock") would mask that word everywhere; rare enough to accept.
-  const hideBtn = document.getElementById('hidenames');
+  const hideBtn = $('hidenames');
   let hide = false;
   const initials = (s) => s.split(/\s+/).map((w) => w.match(/\p{L}/u)?.[0]).filter(Boolean).map((c) => `${c.toLocaleUpperCase()}.`).join(' ');
   const masks = new Map();
@@ -62,7 +65,7 @@ export function play(D, slides, { onExit, start } = {}) {
     }
     fit(el);
   }
-  hideBtn.setAttribute('aria-pressed', 'false');
+  hideBtn?.setAttribute('aria-pressed', 'false');
   const chapterName = (ch) => (ch === 'Afterscroll' ? `Afterscroll ’${D.year % 100}` : ch);
 
   const css = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
@@ -496,13 +499,13 @@ export function play(D, slides, { onExit, start } = {}) {
     left = ms;
     if (!ms || reduced || paused) return;
     startedAt = performance.now();
-    timer = setTimeout(() => go(i + 1), ms);
+    timer = setTimeout(() => go(mini ? (i + 1) % slides.length : i + 1), ms);
   }
 
   function setPaused(v) {
     paused = v;
     stage.classList.toggle('paused', v);
-    pauseBtn.setAttribute('aria-label', v ? 'Play' : 'Pause');
+    pauseBtn?.setAttribute('aria-label', v ? 'Play' : 'Pause');
     if (v) { clearTimeout(timer); left -= performance.now() - startedAt; }
     else schedule(left);
   }
@@ -540,7 +543,8 @@ export function play(D, slides, { onExit, start } = {}) {
     const W = stage.clientWidth, H = stage.clientHeight;
     const o = origin || { x: dir > 0 ? W * 0.92 : W * 0.08, y: H * 0.55 };
     const swap = () => {
-      stage.className = `stage ${s.theme}${paused ? ' paused' : ''}`;
+      stage.className = `stage${mini ? ' mini' : ''} ${s.theme}${paused ? ' paused' : ''}`;
+      if (mini) return;
       document.documentElement.className = `playing ${s.theme}`;
       document.querySelector('meta[name=theme-color]').content = css(el, '--bg');
     };
@@ -644,69 +648,71 @@ export function play(D, slides, { onExit, start } = {}) {
   }
 
   // save whichever card is on screen, finished, as an image
-  saveBtn?.addEventListener('click', async (e) => {
-    e.stopPropagation();
-    const el = host.lastElementChild;
-    if (!el?.classList.contains('slide') || saveBtn.classList.contains('busy')) return;
-    const was = paused;
-    if (!paused) setPaused(true);
-    document.getAnimations().forEach((a) => { try { if (a.effect?.getTiming().iterations !== Infinity) a.finish(); } catch { /* ignore */ } });
-    saveBtn.classList.add('busy');
-    if (saveStatus) saveStatus.textContent = 'Preparing PNG…';
-    try {
-      const method = await exportImage(el, fileName(slides[i].id));
-      if (saveStatus) saveStatus.textContent = method === 'saved' ? 'Downloaded' : 'Shared or saved';
-      track('card_exported', { card_id: slides[i].id, method });
-    } catch (err) {
-      if (err?.name !== 'AbortError') {
-        console.error(err);
-        if (saveStatus) saveStatus.textContent = 'Could not save. Tap to retry.';
-        track('card_export_failed', { card_id: slides[i].id });
-      } else if (saveStatus) saveStatus.textContent = 'Canceled';
-    } finally {
-      saveBtn.classList.remove('busy');
-      if (!was) setPaused(false);
-    }
-  }, sig);
-
-  // tap zones: left third back, rest forward; press-and-hold pauses
   let downAt = 0, holdT = null, held = false;
-  stage.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button')) return;
-    downAt = performance.now(); held = false;
-    holdT = setTimeout(() => { held = true; if (!paused) setPaused(true); }, 260);
-  }, sig);
-  stage.addEventListener('pointerup', (e) => {
-    clearTimeout(holdT);
-    if (e.target.closest('button') || !downAt) return;
-    downAt = 0;
-    if (held) { setPaused(false); return; }
-    const r = stage.getBoundingClientRect();
-    const o = { x: e.clientX - r.left, y: e.clientY - r.top };
-    navigator.vibrate?.(6);
-    go(o.x < r.width * 0.3 ? i - 1 : i + 1, o);
-  }, sig);
-  stage.addEventListener('pointercancel', () => { clearTimeout(holdT); if (held) setPaused(false); }, sig);
-  pauseBtn.addEventListener('click', (e) => { e.stopPropagation(); setPaused(!paused); }, sig);
-  hideBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    hide = !hide;
-    hideBtn.setAttribute('aria-pressed', String(hide));
-    hideBtn.setAttribute('aria-label', hide ? "Show friends' names" : "Hide friends' names");
-    if (saveStatus) saveStatus.textContent = hide ? 'Names hidden' : 'Names shown';
-    const el = host.lastElementChild;
-    if (el?.classList.contains('slide')) maskNames(el);
-  }, sig);
-  closeBtn?.addEventListener('click', (e) => { e.stopPropagation(); onExit?.(); }, sig);
-  document.querySelector('.nav-prev').addEventListener('click', () => go(i - 1), sig);
-  document.querySelector('.nav-next').addEventListener('click', () => go(i + 1), sig);
-  addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') go(i + 1);
-    else if (e.key === 'ArrowLeft') go(i - 1);
-    else if (e.key === ' ') { e.preventDefault(); setPaused(!paused); }
-    else if (e.key === 'Escape') onExit?.();
-  }, sig);
-  document.addEventListener('visibilitychange', () => { if (document.hidden && !paused) setPaused(true); }, sig);
+  if (!mini) {
+    saveBtn?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const el = host.lastElementChild;
+      if (!el?.classList.contains('slide') || saveBtn.classList.contains('busy')) return;
+      const was = paused;
+      if (!paused) setPaused(true);
+      document.getAnimations().forEach((a) => { try { if (a.effect?.getTiming().iterations !== Infinity) a.finish(); } catch { /* ignore */ } });
+      saveBtn.classList.add('busy');
+      if (saveStatus) saveStatus.textContent = 'Preparing PNG…';
+      try {
+        const method = await exportImage(el, fileName(slides[i].id));
+        if (saveStatus) saveStatus.textContent = method === 'saved' ? 'Downloaded' : 'Shared or saved';
+        track('card_exported', { card_id: slides[i].id, method });
+      } catch (err) {
+        if (err?.name !== 'AbortError') {
+          console.error(err);
+          if (saveStatus) saveStatus.textContent = 'Could not save. Tap to retry.';
+          track('card_export_failed', { card_id: slides[i].id });
+        } else if (saveStatus) saveStatus.textContent = 'Canceled';
+      } finally {
+        saveBtn.classList.remove('busy');
+        if (!was) setPaused(false);
+      }
+    }, sig);
+
+    // tap zones: left third back, rest forward; press-and-hold pauses
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      downAt = performance.now(); held = false;
+      holdT = setTimeout(() => { held = true; if (!paused) setPaused(true); }, 260);
+    }, sig);
+    stage.addEventListener('pointerup', (e) => {
+      clearTimeout(holdT);
+      if (e.target.closest('button') || !downAt) return;
+      downAt = 0;
+      if (held) { setPaused(false); return; }
+      const r = stage.getBoundingClientRect();
+      const o = { x: e.clientX - r.left, y: e.clientY - r.top };
+      navigator.vibrate?.(6);
+      go(o.x < r.width * 0.3 ? i - 1 : i + 1, o);
+    }, sig);
+    stage.addEventListener('pointercancel', () => { clearTimeout(holdT); if (held) setPaused(false); }, sig);
+    pauseBtn.addEventListener('click', (e) => { e.stopPropagation(); setPaused(!paused); }, sig);
+    hideBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hide = !hide;
+      hideBtn.setAttribute('aria-pressed', String(hide));
+      hideBtn.setAttribute('aria-label', hide ? "Show friends' names" : "Hide friends' names");
+      if (saveStatus) saveStatus.textContent = hide ? 'Names hidden' : 'Names shown';
+      const el = host.lastElementChild;
+      if (el?.classList.contains('slide')) maskNames(el);
+    }, sig);
+    closeBtn?.addEventListener('click', (e) => { e.stopPropagation(); onExit?.(); }, sig);
+    document.querySelector('.nav-prev').addEventListener('click', () => go(i - 1), sig);
+    document.querySelector('.nav-next').addEventListener('click', () => go(i + 1), sig);
+    addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') go(i + 1);
+      else if (e.key === 'ArrowLeft') go(i - 1);
+      else if (e.key === ' ') { e.preventDefault(); setPaused(!paused); }
+      else if (e.key === 'Escape') onExit?.();
+    }, sig);
+    document.addEventListener('visibilitychange', () => { if (document.hidden && !paused) setPaused(true); }, sig);
+  }
 
   // refit and redraw at real size when the stage resizes
   let rz;
@@ -722,7 +728,7 @@ export function play(D, slides, { onExit, start } = {}) {
   });
   ro.observe(stage);
 
-  window.__afterscroll = { go, slides: slides.map((s) => s.id) }; // debug hook for layout checks
+  if (!mini) window.__afterscroll = { go, slides: slides.map((s) => s.id) }; // debug hook for layout checks
 
   // preload images and fonts, then start
   [D.profile.avatar, ...D.storyMedia.map((s) => s.src), ...D.posts.flatMap((p) => p.images)].filter(Boolean).forEach((src) => { const im = new Image(); im.src = src; });
@@ -730,12 +736,14 @@ export function play(D, slides, { onExit, start } = {}) {
     .then(() => document.fonts.ready)
     .then(() => { if (!life.signal.aborted) go(Math.max(0, slides.findIndex((s) => s.id === start))); });
 
-  return function stop() {
+  function stop() {
     life.abort();
     ro.disconnect();
     clearTimeout(timer); clearTimeout(swapT); clearTimeout(holdT); clearTimeout(rz);
     host.innerHTML = '';
     i = -1;
-    document.documentElement.className = '';
-  };
+    if (!mini) document.documentElement.className = '';
+  }
+  stop.pause = (v) => { if (i >= 0 && v !== paused) setPaused(v); };
+  return stop;
 }
