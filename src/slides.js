@@ -279,9 +279,9 @@ export const slides = [
       return `
       <p class="k" data-a>Reply speed, with ${who}</p>
       <h2 class="h">${reveal(same ? 'You both reply in' : 'You reply in')}${reveal(`<span class="ac">${took(c.replyMe)}</span>.`)}</h2>
-      <p class="p" data-a>${same ? 'Perfectly matched.' : `${who} takes <b>${took(c.replyThem)}</b>.`} <span class="soft">The typical reply, across ${fmt(c.nReplyMe + c.nReplyThem)} of them.</span></p>
+      <p class="p" data-a>${same ? 'Perfectly matched.' : `${who} takes <b>${took(c.replyThem)}</b>.`}</p>
       <div class="grow"></div>
-      ${rows.length ? `<div class="ledger" data-a>${rows.map(([n, l]) => `<div><span class="num mid">${n}</span><span class="lbl">${l}</span></div>`).join('')}</div>` : ''}
+      ${rows.length ? `<div class="ledger tm" data-a>${rows.map(([n, l]) => `<div><span class="num mid">${n}</span><span class="lbl">${l}</span></div>`).join('')}</div>` : ''}
       <div class="grow"></div>`;
     },
   },
