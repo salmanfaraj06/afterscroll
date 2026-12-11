@@ -433,7 +433,30 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
   }
 
   // big figures and names shrink to fit their column instead of overflowing
+  // The type card holds a name, a sentence, up to three stamps and two figures, and a long name or a wordy line can
+  // be taller than the card. The "also" tag shrinks to one line; then everything steps down together until the
+  // figures at the bottom are inside the card.
+  function fitType(card) {
+    card.style.removeProperty('--tf');
+    const adj = card.querySelector('.type-adj');
+    if (adj) {
+      adj.style.fontSize = '';
+      const cs = getComputedStyle(card), as = getComputedStyle(adj);
+      const avail = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const padX = parseFloat(as.paddingLeft) + parseFloat(as.paddingRight);
+      if (adj.offsetWidth > avail + 1) adj.style.fontSize = `${parseFloat(as.fontSize) * Math.max(0.55, (avail - padX) / (adj.offsetWidth - padX)) * 0.99}px`;
+    }
+    const last = card.querySelector('.stats');
+    if (!last) return;
+    const floor = card.clientHeight - parseFloat(getComputedStyle(card).paddingBottom) + 1;
+    for (let tf = 1; last.offsetTop + last.offsetHeight > floor && tf > 0.5;) {
+      tf = +(tf - 0.04).toFixed(2);
+      card.style.setProperty('--tf', tf);
+    }
+  }
+
   function fit(root) {
+    root.querySelectorAll('.type-card').forEach(fitType);
     root.querySelectorAll('.num, [data-fit], .stat strong').forEach((el) => {
       el.style.fontSize = '';
       const pc = getComputedStyle(el.parentElement);
