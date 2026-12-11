@@ -166,6 +166,10 @@ let readyYears = [];
 function startStory(startAt) {
   if (!D?.demo) track('report_viewed');
   show('player');
+  // in the demo the close control is a labelled pill, so nobody has to guess how to leave
+  const demo = !!D?.demo;
+  $('stage').toggleAttribute('data-demo', demo);
+  $('close').setAttribute('aria-label', demo ? 'Exit the demo' : 'Close the story');
   stop?.();
   stop = play(D, storyFor(D), { start: startAt, onExit: exitStory });
   $('stage').focus({ preventScroll: true });

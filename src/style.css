@@ -59,6 +59,11 @@ img{max-width:100%;display:block}
 .tool.busy{opacity:.4}
 .tool[aria-pressed=true]{background:var(--fg);color:var(--bg)}
 .tool:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.tool-label{display:none}
+.stage[data-demo] #close{width:auto;padding:0 14px 0 11px;gap:6px;margin-left:6px;grid-auto-flow:column;color:var(--fg);border:2px solid currentColor;border-radius:999px}
+.stage[data-demo] #close:hover{background:color-mix(in srgb,var(--fg) 12%,transparent)}
+.stage[data-demo] .tool-label{display:inline;font:700 13px/1 var(--text);white-space:nowrap}
+.stage[data-demo] #close svg{width:14px;height:14px}
 .save-status{font:600 12px/1.2 var(--text);max-width:150px;text-align:right}
 .pause{pointer-events:auto;width:40px;height:40px;border-radius:50%;position:relative}
 .pause::before,.pause::after{content:"";position:absolute;top:14px;width:3px;height:12px;border-radius:2px;background:currentColor}
