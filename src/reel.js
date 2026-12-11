@@ -230,6 +230,25 @@ function addStamp(el) {
   el.append(s);
 }
 
+// A rolling counter is a column of every digit it rolls past (about 110 spans for a four-digit number) sliding
+// behind a one-digit window. Each snapshot copies every element's styles, so these columns were most of the work
+// on a counter card. The window only ever shows two neighbouring digits: give each column a two-digit stand-in at
+// the same offset, and leave the real column out of the snapshot (see the filter in recordReel). Same pixels,
+// give or take sub-pixel edge smoothing.
+export function showCounters(root) {
+  for (const col of root.querySelectorAll('.odo .col:not(.reel-col)')) {
+    let proxy = col.nextElementSibling;
+    if (!proxy?.classList.contains('reel-col')) { proxy = document.createElement('span'); proxy.className = 'col reel-col'; col.after(proxy); }
+    const ty = new DOMMatrixReadOnly(getComputedStyle(col).transform).m42;  // px; 'none' reads as 0
+    const pos = Math.max(0, -ty / parseFloat(getComputedStyle(col).fontSize)); // rows scrolled, in em
+    const row = Math.floor(pos);
+    const html = `<span>${row % 10}</span><span>${(row + 1) % 10}</span>`;
+    if (proxy.innerHTML !== html) proxy.innerHTML = html;
+    proxy.style.transform = `translateY(${-(pos - row)}em)`;
+  }
+}
+export const hiddenFromSnapshot = (n) => n.classList?.contains('col') && !n.classList.contains('reel-col');
+
 // resolves when the page is in front again (rejects if the job is cancelled meanwhile)
 const comesBack = (signal) => new Promise((resolve, reject) => {
   const cleanup = () => { document.removeEventListener('visibilitychange', visible); signal?.removeEventListener('abort', cancelled); };
@@ -279,6 +298,7 @@ export async function recordReel(D, slides, { picks, hideNames = false, onProgre
   const clock = virtualClock();
   const host = stage.querySelector('.slides');
   let stopPlayer = null, output = null, ctx = null;
+  let encoding = null; // the frame still being handed to the encoder
   try {
     await document.fonts.ready;
     stopPlayer = play(Dv, plan.map((p) => p.slide), {
@@ -331,7 +351,7 @@ export async function recordReel(D, slides, { picks, hideNames = false, onProgre
       width: SW, height: SH, scale: ratio, autoDestruct: false,
       font: { cssText: fontEmbedCSS },
       features: { fixSvgXmlDecode: false },
-      filter: (n) => !(n.classList?.contains('bars') || n.classList?.contains('top') || n.classList?.contains('grain')),
+      filter: (n) => !(n.classList?.contains('bars') || n.classList?.contains('top') || n.classList?.contains('grain') || hiddenFromSnapshot(n)),
     });
     const grain = await grainOver(stage, ratio).catch(() => null);
     const frame = document.createElement('canvas');
@@ -365,6 +385,7 @@ export async function recordReel(D, slides, { picks, hideNames = false, onProgre
       const fresh = await lighten();
       const moving = pose(t);
       await Promise.resolve(); // let finished animations settle (an old card removes itself)
+      showCounters(host);
 
       // a still frame is drawn once and reused
       if (!drawn || changed || moving || clock.busy() || fresh) {
@@ -377,13 +398,18 @@ export async function recordReel(D, slides, { picks, hideNames = false, onProgre
         grain?.(g);
         drawn = true;
       }
-      await source.add(k / FPS, 1 / FPS);
+      // add() copies the canvas straight away, so the next frame can be drawn while this one encodes;
+      // waiting for the previous one first keeps a single frame in flight (memory stays flat on phones)
+      await encoding;
+      encoding = source.add(k / FPS, 1 / FPS);
       onProgress(workDone[k] / workDone[frames - 1]);
     }
+    await encoding;
     source.close();
     await output.finalize();
     return new Blob([output.target.buffer], { type: 'video/mp4' });
   } catch (err) {
+    encoding?.catch(() => {}); // cancelled mid-frame: its error is the cancel's, not news
     if (output && output.state !== 'finalized' && output.state !== 'canceled') await output.cancel().catch(() => {});
     throw err;
   } finally {
