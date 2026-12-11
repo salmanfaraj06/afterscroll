@@ -22,12 +22,13 @@ const FAST_AT = 0.3, FAST_TO = 0.68;
 const shown = (f) => (f <= FAST_AT ? (f * FAST_TO) / FAST_AT : FAST_TO + ((f - FAST_AT) * (1 - FAST_TO)) / (1 - FAST_AT));
 const SITE = new URL(CREDITS.site).host;
 
-// Roughly how long one frame of each card takes to draw (ms). A busy card costs ten times a quiet one, so the
+// Roughly how long one frame of each card takes to draw (ms), measured after the counter stand-ins and the overlapped
+// encode made drawing cheaper; only the ratios matter. A busy card costs ten times a quiet one, so the
 // bar counts work done rather than frames done; otherwise it crawls through the heavy cards and races the light ones.
 const FRAME_COST = {
-  cover: 100, first: 50, likes: 55, clock: 35, year: 20, creators: 20, tags: 16, searches: 22, audience: 105,
-  inbox: 195, person: 75, timing: 50, language: 80, reels: 110, textage: 65, stories: 110, posts: 40, faces: 50,
-  unfollows: 40, music: 35, algorithm: 17, type: 77, summary: 37, outro: 20,
+  cover: 106, first: 58, likes: 30, clock: 26, year: 28, creators: 21, tags: 17, searches: 25, audience: 41,
+  inbox: 115, person: 69, timing: 29, language: 50, reels: 68, textage: 36, stories: 66, posts: 31, faces: 29,
+  unfollows: 26, music: 30, algorithm: 19, type: 25, summary: 18, outro: 21,
 };
 const DEFAULT_COST = 60;
 
@@ -56,7 +57,9 @@ const SETTLE = {
   unfollows: 2.1, music: 1.4, algorithm: 2.6,
 };
 const READ = 1.5, MIN_HOLD = 3;
-const holdFor = (id) => (id === 'type' ? HOLD.type : SETTLE[id] == null ? HOLD.middle : Math.max(MIN_HOLD, SETTLE[id] + READ));
+// cards with more to read than the usual line or two get extra time on top of READ
+const READ_MORE = { person: 0.7 };
+const holdFor = (id) => (id === 'type' ? HOLD.type : SETTLE[id] == null ? HOLD.middle : Math.max(MIN_HOLD, SETTLE[id] + READ + (READ_MORE[id] ?? 0)));
 
 // the last card: where to make your own
 const OUTRO = {
