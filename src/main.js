@@ -30,8 +30,8 @@ function show(name) {
 
 // ---------- landing ----------
 const ERRORS = {
-  html: "This export is in <b>HTML</b>, which is Instagram’s default. Make a new one: <b>Export your information → Create export</b>, set <b>Format → JSON</b>, then <b>Start export</b>. Everything else can stay the same.",
-  empty: "There’s no Instagram data in that file. Make sure it’s the zip Instagram emailed you.",
+  html: "This export is in <b>HTML</b>, which is Instagram’s default, but Afterscroll reads <b>JSON</b>. Make a new one: <b>Export your information → Create export</b>, set <b>Format → JSON</b>, then <b>Start export</b>. Everything else can stay the same, and Instagram will email you a new link.",
+  empty: "There’s no Instagram data in that file. Make sure it’s the zip Instagram emailed you. If Instagram sent <b>several zip files</b>, select <b>all of them together</b>: one part on its own can be empty.",
   unknown: "That doesn’t look like an Instagram export. Look for a zip named like <b>instagram-yourname-2026-…</b>.",
   thin: "There isn’t enough activity in this export to tell a story. An export with the date range set to <b>All time</b> works best.",
   zip: "That zip couldn’t be opened. It may still be downloading, or it got cut short: try downloading it again.",
@@ -63,6 +63,10 @@ new IntersectionObserver(([e]) => $('ltop').classList.toggle('past', !e.isInters
 // each card on the landing plays that card from the demo year
 document.querySelectorAll('[data-card]').forEach((b) => (b.onclick = () => { track('demo_started', { from: 'tile' }); startDemo(b.dataset.card); }));
 $('restart').onclick = () => { cleanup(); show('landing'); };
+// A/B: which arm this visitor saw, and the "get mine" jump to the steps (a secondary metric)
+track('ab_exposure');
+$('getHero').addEventListener('click', () => track('get_mine_clicked', { from: 'hero' }));
+document.querySelector('.l-top .hot')?.addEventListener('click', () => track('get_mine_clicked', { from: 'nav' }));
 
 // drop anywhere on the landing page
 let depth = 0;
@@ -195,14 +199,23 @@ function cleanup() {
 }
 
 // ---------- credits ----------
+// plain outline glyphs, drawn here so no icon font or third-party script is needed
+const ICON = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  instagram: ICON('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r=".6" fill="currentColor"/>'),
+  linkedin: ICON('<rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M8 10.5v6M8 7.5v.01M12 16.5v-6m0 2.8a2.6 2.6 0 0 1 5.2 0v3.2"/>'),
+  github: '<svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>',
+};
 (function credits() {
   const brand = CREDITS.brand?.url ? { label: `Follow ${CREDITS.brand.handle} on Instagram`, url: CREDITS.brand.url } : null;
   const links = [brand, ...CREDITS.links].filter((l) => l && l.url);
   const a = (l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`;
   $('makerName').textContent = `Built by ${CREDITS.name}.`;
   $('starLink').href = CREDITS.repo;
-  $('socials').innerHTML = links.map((l) => `<li>${a(l)}</li>`).join('');
-  $('footBy').innerHTML = `Built by ${esc(CREDITS.name)} · <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Source on GitHub</a>${brand ? ` · ${a({ label: CREDITS.brand.handle, url: CREDITS.brand.url })}` : ''}`;
+  // the maker's own profiles as round icons; Afterscroll's account gets its own "Follow along" spot
+  $('socials').innerHTML = CREDITS.links.filter((l) => l.url).map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="${esc(l.label)}" title="${esc(l.label)}">${ICONS[l.icon] || esc(l.label)}</a></li>`).join('');
+  if (brand) { $('followBrand').innerHTML = `${ICONS.instagram}<span>${esc(CREDITS.brand.handle)}</span>`; $('followBrand').href = CREDITS.brand.url; $('followBrand').hidden = false; }
+  $('footBy').textContent = `© ${new Date().getFullYear()} Afterscroll`;
   $('codeLink').href = CREDITS.repo;
   $('readyBy').innerHTML = `Afterscroll is open source. Like it? <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Star it on GitHub</a>.`;
 })();
@@ -237,6 +250,27 @@ function heroPhone() {
 }
 heroPhone();
 
+// ---------- the big footer ----------
+(function bigFoot() {
+  // "after scroll": the wordmark is wide and low while the footer comes up, and squeezes into its
+  // final width as you reach the very bottom. Driven by scroll position, so scrolling back undoes it.
+  const foot = $('bigfoot'), word = foot?.querySelector('.bf-word span');
+  if (!word) return;
+  if (reduced) { foot.style.setProperty('--bf', 1); return; }
+  let on = false, raf = 0;
+  const update = () => {
+    raf = 0;
+    const r = foot.getBoundingClientRect();
+    // 0 when the footer's top meets the bottom of the screen, 1 when the page is scrolled to the end
+    const p = Math.min(1, Math.max(0, (innerHeight - r.top) / Math.max(1, Math.min(r.height, innerHeight))));
+    foot.style.setProperty('--bf', p.toFixed(3));
+  };
+  const onScroll = () => { if (on && !raf) raf = requestAnimationFrame(update); };
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) update(); }).observe(foot);
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+})();
+
 // ---------- the landing's little cards ----------
 (function decorate() {
   // the fan leans toward the pointer
@@ -261,18 +295,52 @@ function toast(msg) {
   clearTimeout(toast.t);
   toast.t = setTimeout(() => t.classList.remove('on'), 2200);
 }
-async function copyLink() {
+async function copyLink(from = 'page') {
   try { await navigator.clipboard.writeText(CREDITS.site); toast('Link copied'); }
   catch { toast(CREDITS.site); }
-  track('site_shared', { method: 'copy' });
+  track('site_shared', { method: 'copy', from });
+  dispatchEvent(new CustomEvent('as:shared'));
 }
-document.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = copyLink));
+document.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = () => copyLink()));
 document.querySelectorAll('[data-share]').forEach((b) => (b.onclick = async () => {
+  const from = b.dataset.from || 'page';
   if (navigator.share) {
-    try { await navigator.share({ title: 'Afterscroll', text: SHARE_TEXT, url: CREDITS.site }); track('site_shared', { method: 'sheet' }); }
-    catch (e) { if (e.name !== 'AbortError') copyLink(); }
-  } else copyLink();
+    try { await navigator.share({ title: 'Afterscroll', text: SHARE_TEXT, url: CREDITS.site }); track('site_shared', { method: 'sheet', from }); dispatchEvent(new CustomEvent('as:shared')); }
+    catch (e) { if (e.name !== 'AbortError') copyLink(from); }
+  } else copyLink(from);
 }));
+
+// the share nudge: the logo mascot slides in once you're well past the hero, says one line, then
+// settles into a peek. Hidden near the big footer, where the share buttons already are.
+(function nudge() {
+  const el = $('nudge');
+  if (!el) return;
+  const store = (k, v) => { try { return v === undefined ? k.getItem('as_nudge') : k.setItem('as_nudge', v); } catch { return null; } };
+  if (store(localStorage) === 'done' || store(sessionStorage) === 'closed') { el.classList.add('gone'); return; }
+  const LINES = [
+    'Psst. Your group chat needs this.',
+    'Don’t gatekeep. Send it to a friend.',
+    'Who’d get the wildest texting age? Send it to them.',
+  ];
+  $('nudgeLine').textContent = LINES[Math.floor(Math.random() * LINES.length)];
+  let past = false, foot = false, seen = false, quiet = 0;
+  const talk = (ms = 7000) => { el.classList.add('talk'); clearTimeout(quiet); quiet = setTimeout(() => el.classList.remove('talk'), ms); };
+  const sync = () => {
+    const on = past && !foot && !screens.landing.hidden;
+    el.classList.toggle('on', on);
+    if (on && !seen) { seen = true; talk(); track('share_nudge_shown'); }
+    if (!on) el.classList.remove('talk');
+  };
+  // "well past the hero": a screen and a half down, so it never lands on someone still reading the top
+  const onScroll = () => { const p = scrollY > innerHeight * 1.5; if (p !== past) { past = p; sync(); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  new IntersectionObserver(([e]) => { foot = e.isIntersecting; sync(); }).observe($('bigfoot'));
+  // hovering the face brings the line back
+  $('nudgeBuddy').addEventListener('pointerenter', () => { if (el.classList.contains('on')) talk(5000); });
+  $('nudgeX').onclick = () => { store(sessionStorage, 'closed'); track('share_nudge_closed'); el.classList.remove('on', 'talk'); setTimeout(() => el.classList.add('gone'), 600); };
+  addEventListener('as:shared', () => { store(localStorage, 'done'); el.classList.remove('on', 'talk'); setTimeout(() => el.classList.add('gone'), 600); });
+  onScroll();
+})();
 $('waLink').href = `https://wa.me/?text=${encodeURIComponent(`${SHARE_TEXT} ${CREDITS.site}`)}`;
 $('xLink').href = `https://x.com/intent/post?text=${encodeURIComponent(SHARE_TEXT)}&url=${encodeURIComponent(CREDITS.site)}`;
 $('waLink').onclick = () => track('site_shared', { method: 'whatsapp' });

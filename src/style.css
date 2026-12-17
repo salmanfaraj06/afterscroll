@@ -647,15 +647,10 @@ html{scroll-behavior:smooth}
 .hero-cap{max-width:34ch;text-align:center;font:500 13px/1.35 var(--text);opacity:.7}
 
 /* ticker */
-.ticker{overflow:hidden;background:var(--ink);color:var(--yolk);border-block:3px solid var(--ink);padding:14px 0}
-.ticker-in{display:flex;width:max-content;animation:tick 40s linear infinite}
-.ticker span{font:900 clamp(22px,2.6vw,34px)/1 var(--disp);font-stretch:75%;text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;padding-right:28px}
-.ticker span::after{content:"✺";margin-left:28px;color:var(--tomato)}
-@keyframes tick{to{transform:translateX(-50%)}}
 
 /* section rhythm: paper sections breathe a little less than the colour fields */
 .inside,.steps,.quotes,.faq{padding:clamp(48px,6.5vw,96px) var(--gut);max-width:1360px;margin:0 auto}
-.types,.privacy,.spread,.maker{padding:clamp(52px,7vw,104px) var(--gut)}
+.types,.privacy,.maker{padding:clamp(52px,7vw,104px) var(--gut)}
 .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 48px;flex-wrap:wrap}
 .sec-sub{font:500 clamp(16px,1.3vw,18px)/1.45 var(--text);max-width:44ch}
 
@@ -731,29 +726,6 @@ html{scroll-behavior:smooth}
 .quote-list cite{font:600 14px/1 var(--text);font-style:normal;opacity:.7}
 .quote-list a{color:inherit}
 
-/* spread: the copy, and a made-up DM beside it */
-.spread{background:var(--bg);color:var(--fg);border-block:3px solid var(--ink)}
-.spread-in{max-width:1232px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(32px,5vw,88px);align-items:center}
-.spread-copy{display:grid;gap:22px;justify-items:start}
-.spread-p{font:500 clamp(17px,1.5vw,20px)/1.5 var(--text);max-width:52ch}
-.spread-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
-.spread .l-btn{box-shadow:5px 5px 0 var(--yolk)}
-.spread .l-btn:hover{background:var(--yolk);color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
-.spread .l-chip:hover{background:var(--ink);color:var(--tomato)}
-.l-chat{--bg:var(--paper);margin:0;width:100%;max-width:380px;justify-self:end;padding:14px 16px 16px;border:3px solid var(--ink);border-radius:28px;background:var(--paper);color:var(--ink);box-shadow:10px 10px 0 var(--ink);rotate:1.5deg}
-.chat-head{display:flex;align-items:center;gap:10px;padding:0 2px 12px;border-bottom:2px solid color-mix(in srgb,var(--ink) 12%,transparent)}
-.chat-head .ring{width:42px;padding:2px}
-.chat-head .ring b{border-width:2px;font-size:17px}
-.chat-head>span:last-child b{display:block;font:700 15px/1.2 var(--text)}
-.chat-head small{font:500 12px/1.2 var(--text);opacity:.6}
-.chat-log{list-style:none;padding:14px 0 0;display:flex;flex-direction:column;gap:3px;font:500 15px/1.3 var(--text)}
-.chat-log li{position:relative;max-width:80%;padding:9px 14px;border-radius:20px}
-.chat-log .in{align-self:flex-start;background:color-mix(in srgb,var(--ink) 9%,var(--paper));border-bottom-left-radius:6px}
-.chat-log .out{align-self:flex-end;background:var(--cobalt);color:#fff;border-bottom-right-radius:6px}
-.chat-log .in+.out,.chat-log .out+.in{margin-top:9px}
-.chat-log .react{margin-bottom:12px}
-.chat-log .react svg{position:absolute;left:10px;bottom:-14px;width:24px;height:24px;padding:4px;border:2px solid var(--paper);border-radius:50%;background:color-mix(in srgb,var(--ink) 9%,var(--paper));color:var(--tomato)}
-.l-chat figcaption{margin-top:14px;font:500 12.5px/1.35 var(--text);opacity:.65}
 
 /* faq: the heading holds its place while the questions scroll past */
 .faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.7fr);column-gap:clamp(28px,5vw,88px);row-gap:0;align-items:start}
@@ -781,10 +753,8 @@ html{scroll-behavior:smooth}
   .hero-art{--ph:min(118vw,540px);margin-top:12px}
   .steps .step-list{grid-template-columns:1fr}
   .steps .step:nth-child(1){grid-row:auto}
-  .spread-in{grid-template-columns:1fr}
   .types-in{grid-template-columns:1fr;grid-template-rows:none}
   .types-in .type-cloud{grid-column:1;grid-row:auto}
-  .l-chat{justify-self:start}
   .faq{grid-template-columns:1fr}
   .faq>h2,.faq>details{grid-column:1;grid-row:auto;position:static}
   .faq>h2{margin-bottom:20px}
@@ -809,15 +779,12 @@ html{scroll-behavior:smooth}
   .l-tile::after{opacity:1;transform:none}
   .tbig{font-size:64px}
   .type-cloud li{padding:10px 14px}
-  .spread-actions .l-btn,.types .l-btn{width:100%;justify-content:center}
   .step{padding:22px 20px 24px}
   .step-n{position:static;font-size:40px}
   .step .drop-in{grid-template-columns:1fr}
-  .l-chat{rotate:0deg;box-shadow:6px 6px 0 var(--ink)}
 }
 @media (prefers-reduced-motion:reduce){
-  .ticker-in,.pulse,.phone,.back-card,.hero-bubble,.l-top.past .later{animation:none}
-  .l-tile,.l-tile:hover{transition:none;transform:none}
+    .l-tile,.l-tile:hover{transition:none;transform:none}
   .l-tile::before{transition:none}
 }
 
@@ -841,7 +808,9 @@ html{scroll-behavior:smooth}
 .stage.mini{position:absolute;left:0;top:0;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none;transform-origin:0 0;pointer-events:none;cursor:default}
 
 /* summary: watch again shrinks to an icon so the two saves fit */
-.actions .btn.again{flex:none;width:max(44px,13cqw)}
+.actions .btn.again{flex:none;width:max(44px,11cqw);padding-inline:0}
+.actions .btn:not(.again){white-space:nowrap;padding-inline:max(10px,3cqw)}
+.actions{gap:2.4cqw}
 
 /* the video (reel.js): a hidden 9:16 copy of the stage, drawn frame by frame */
 .reel-rig{position:fixed;left:-10000px;top:0;width:432px;height:768px;overflow:hidden;pointer-events:none;z-index:-1}
@@ -884,4 +853,134 @@ html{scroll-behavior:smooth}
 @container (max-height: 720px) or (min-aspect-ratio: 1/2) {
   .pc-rank li:nth-child(4) { display: none; }
   .pc-hero { padding-block: 4cqw; }
+}
+
+.l-foot .foot-share{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
+.l-foot .foot-k{font:700 13px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;color:var(--yolk);margin-right:6px}
+.l-foot .foot-share .l-chip{background:transparent;color:var(--paper);border:2px solid color-mix(in srgb,var(--paper) 40%,transparent)}
+.l-foot .foot-share .l-chip:hover{background:var(--yolk);color:var(--ink);border-color:var(--yolk)}
+
+/* ---------- A/B: landing_order_v1 (public/ab.js sets html[data-ab]) ----------
+   b = "Wrapped first": the how-to sits right under the hero, "See my Wrapped" leads, and the types
+   section is gone. Hero changes are pure CSS so the first frame is already right; ab.js then moves
+   the real nodes so tab order matches. */
+.ab-b{display:none}
+html[data-ab=b] .ab-a,html[data-ab=b] .types{display:none}
+html[data-ab=b] .ab-b{display:inline}
+html[data-ab=b] .hero-cta #getHero{order:-1;background:var(--ink);color:var(--paper);border:0;box-shadow:5px 5px 0 var(--tomato)}
+html[data-ab=b] .hero-cta #getHero:hover{background:var(--tomato);color:var(--ink);box-shadow:7px 7px 0 var(--ink)}
+html[data-ab=b] .hero-cta #demo{background:transparent;color:var(--ink);border:3px solid var(--ink);box-shadow:none}
+html[data-ab=b] .hero-cta #demo:hover{background:var(--yolk)}
+html[data-ab=b] .l-nav a[href="#start"]{order:-1}
+
+/* ---------- big footer: the maker and the footer as one ----------
+   Who made it on the left, page links and sharing on the right, each thing said once. Below, a huge
+   wordmark cut off by the page edge: wide and low while the footer comes up, squeezing into its final
+   width as you reach the bottom (--bf, 0 → 1, set on scroll in main.js). Square to the screen. */
+.bigfoot{--bf:0;position:relative;overflow:hidden;background:var(--ink);color:var(--paper);padding:0 var(--gut);--mark-gap:var(--ink)}
+.bigfoot>*{max-width:1312px;margin-inline:auto}
+.bigfoot a{color:inherit}
+.bigfoot a:focus-visible,.bigfoot button:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
+.bf-k{font:700 13px/1.2 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--yolk)}
+.bf-k2{margin-top:10px}
+
+.bf-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.6fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);padding:clamp(56px,7vw,96px) 0 clamp(32px,4vw,52px)}
+.bf-maker{display:grid;gap:18px;align-content:start}
+.bf-h{font:900 clamp(40px,5.4vw,76px)/.9 var(--disp);font-stretch:68%;letter-spacing:-.03em;text-transform:uppercase;max-width:16ch}
+.bf-act{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;margin-top:8px}
+.bigfoot .l-btn.star{box-shadow:5px 5px 0 var(--tomato)}
+.bigfoot .l-btn.star:hover{background:var(--paper);color:var(--ink);box-shadow:7px 7px 0 var(--tomato)}
+
+/* the maker's profiles: round icon buttons, a label on hover for pointers */
+.bf-icons{list-style:none;padding:0;display:flex;gap:10px}
+.bf-icons a{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:2px solid color-mix(in srgb,var(--paper) 34%,transparent);transition:background .2s,color .2s,border-color .2s,transform .25s cubic-bezier(.16,1,.3,1)}
+.bf-icons a:hover{background:var(--yolk);color:var(--ink);border-color:var(--yolk);transform:translateY(-3px)}
+.bf-icons a:active{transform:scale(.94)}
+
+.bf-col{display:grid;gap:16px;align-content:start}
+.bf-links{list-style:none;padding:0;display:grid;gap:12px}
+.bf-links a{font:700 17px/1.2 var(--text);text-decoration:none;background:linear-gradient(var(--tomato),var(--tomato)) 0 100%/0 2px no-repeat;padding-bottom:2px;transition:background-size .3s cubic-bezier(.16,1,.3,1)}
+.bf-links a:hover{background-size:100% 2px}
+.bf-share{display:flex;flex-wrap:wrap;gap:8px}
+.bf-share .l-chip{color:var(--paper);border-color:color-mix(in srgb,var(--paper) 34%,transparent)}
+.bf-share .l-chip:hover{background:var(--yolk);color:var(--ink);border-color:var(--yolk)}
+/* Afterscroll's own account: an avatar in the story ring, like a profile you could follow */
+.bf-follow{display:inline-flex;align-items:center;gap:12px;justify-self:start;padding:5px 18px 5px 5px;border-radius:99px;background:color-mix(in srgb,var(--paper) 8%,transparent);text-decoration:none;font:700 16px/1 var(--text);transition:background .2s}
+.bf-follow[hidden]{display:none}
+.bf-follow svg{box-sizing:content-box;width:18px;height:18px;padding:8px;border-radius:50%;border:2.5px solid transparent;background:linear-gradient(var(--ink),var(--ink)) padding-box,var(--ring) border-box}
+.bf-follow:hover{background:color-mix(in srgb,var(--paper) 16%,transparent)}
+
+.bigfoot .bl-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-top:clamp(20px,3vw,32px);border-top:1.5px solid color-mix(in srgb,var(--paper) 14%,transparent)}
+.bigfoot a.bl-badge{display:block;flex:0 0 auto;width:200px;max-width:100%;line-height:0;border-radius:12px;box-shadow:0 0 0 1.5px rgba(243,239,230,.28);transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s}
+.bigfoot a.bl-badge img{width:100%;height:auto;aspect-ratio:250/68;border-radius:12px}
+.bigfoot a.ph-badge img{aspect-ratio:250/54}
+.bigfoot a.bl-badge:hover{transform:translateY(-2px);box-shadow:0 0 0 1.5px var(--yolk)}
+.bf-base{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:20px 0 0;font:500 14px/1.4 var(--text);color:color-mix(in srgb,var(--paper) 58%,transparent)}
+.bf-replay{font:700 14px/1 var(--text);color:var(--paper)!important;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.bf-replay span{display:inline-block;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.bf-replay:hover span{transform:translateY(-4px)}
+
+/* the wordmark, sized to the screen width and cut off by the bottom edge */
+.bigfoot .bf-word{max-width:none;margin:clamp(16px,3vw,36px) calc(var(--gut) * -1) 0;height:10.2vw;overflow:hidden;pointer-events:none;user-select:none}
+.bf-word span{display:flex;align-items:center;justify-content:center;white-space:nowrap;font:900 14.6vw/.8 var(--disp);font-stretch:calc(125% - 61% * var(--bf));letter-spacing:-.045em;text-transform:uppercase;color:var(--paper);transform:translateY(calc(46% - 38% * var(--bf)))}
+.bf-word .as-mark{width:.86em;height:.86em;margin-right:.06em;vertical-align:0;--mark-bow:var(--tomato);--mark-gap:var(--ink)}
+
+@media (max-width:900px){
+  .bf-grid{grid-template-columns:1fr 1fr}
+  .bf-maker{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .bf-grid{grid-template-columns:1fr;gap:40px}
+  .bigfoot a.bl-badge{width:190px}
+}
+@media (prefers-reduced-motion:reduce){
+  .bigfoot a.bl-badge,.bf-icons a{transition:none}
+}
+
+/* ---------- share nudge: the logo as a sticker mascot ----------
+   Slides in from the right edge once you're past the hero, says one line, then settles into a peek
+   (half off the edge). Tap the face or the button to share. Hidden near the big footer (sharing is
+   right there), gone for the session when closed, gone for good after a share. Nothing rotates:
+   it slides, the bubble pops on scale, the eyes blink on scaleY. */
+.nudge{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 4px);z-index:14;display:flex;align-items:flex-end;gap:10px;pointer-events:none;
+  transform:translateX(calc(100% + 40px));visibility:hidden;transition:transform .55s cubic-bezier(.16,1,.3,1),visibility 0s .55s}
+.nudge.on{transform:translateX(0);visibility:visible;transition:transform .7s cubic-bezier(.34,1.56,.64,1),visibility 0s}
+.nudge.on:not(.talk){transform:translateX(34px)}
+.nudge.gone{display:none}
+
+.nudge-buddy{pointer-events:auto;flex:none;width:76px;height:76px;padding:6px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+.nudge-buddy svg{display:block;width:100%;height:100%;overflow:visible}
+.nudge-buddy:hover{transform:translateY(-6px);box-shadow:4px 10px 0 var(--ink)}
+.nudge-buddy:active{transform:scale(.92)}
+.nb-eyes{transform-box:fill-box;transform-origin:center;animation:nb-blink 4.2s infinite}
+@keyframes nb-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.nb-face{transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.nudge.talk .nb-face,.nudge-buddy:hover .nb-face{transform:translateY(-3px)}
+.nb-mouth{transition:d .3s}
+.nudge.talk .nb-mouth,.nudge-buddy:hover .nb-mouth{d:path("M91 101q13 16 26 0")}
+
+/* the speech bubble, with its tail pointing at the face */
+.nudge-bubble{pointer-events:auto;position:relative;width:min(272px,calc(100vw - 130px));margin-bottom:34px;padding:16px 16px 14px;border-radius:20px 20px 6px 20px;background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+  transform-origin:100% 100%;transform:scale(.4);opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.16,1,.3,1),opacity .2s,visibility 0s .3s}
+.nudge.talk .nudge-bubble{transform:none;opacity:1;visibility:visible;transition:transform .5s cubic-bezier(.34,1.56,.64,1) .25s,opacity .2s .25s,visibility 0s .25s}
+.nudge-bubble::after{content:"";position:absolute;right:-13px;bottom:-3px;width:16px;height:16px;background:#fff;border:3px solid var(--ink);border-left:0;border-top:0;clip-path:polygon(0 0,100% 100%,0 100%);border-bottom-right-radius:3px}
+.nudge-line{font:800 19px/1.1 var(--disp);font-stretch:82%;letter-spacing:-.01em;padding-right:22px;text-wrap:balance}
+.nudge-go{margin-top:12px;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:99px;background:var(--tomato);color:var(--ink);font:800 15px/1 var(--disp);font-stretch:95%;border:2px solid var(--ink);transition:background .2s,transform .2s cubic-bezier(.16,1,.3,1)}
+.nudge-go:hover{background:var(--yolk);transform:translateY(-2px)}
+.nudge-go span{transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.nudge-go:hover span{transform:translateX(3px)}
+.nudge-x{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:color-mix(in srgb,var(--ink) 60%,transparent);transition:background .2s,color .2s}
+.nudge-x:hover{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+.nudge-go:focus-visible,.nudge-x:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+body.dragging .nudge{display:none}
+
+@media (max-width:560px){
+  .nudge-buddy{width:62px;height:62px;padding:5px}
+  .nudge.on:not(.talk){transform:translateX(26px)}
+  .nudge-bubble{margin-bottom:28px;padding:14px 14px 12px}
+  .nudge-line{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  .nudge,.nudge.on,.nudge-bubble,.nudge.talk .nudge-bubble,.nudge-buddy{transition:opacity .2s,visibility 0s}
+  .nb-eyes{animation:none}
 }

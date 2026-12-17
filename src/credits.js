@@ -6,8 +6,8 @@ export const CREDITS = {
   // Afterscroll's own account. Shown first, and in the footer.
   brand: { label: 'Instagram', handle: '@yourigwrapped', url: 'https://www.instagram.com/yourigwrapped/' },
   links: [
-    { label: 'GitHub', url: 'https://github.com/salmanfaraj06' },
-    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/salmanfaraj/' },
-    { label: 'Salman on Instagram', url: 'https://www.instagram.com/salmaaan.fr/' },
+    { label: 'GitHub', icon: 'github', url: 'https://github.com/salmanfaraj06' },
+    { label: 'LinkedIn', icon: 'linkedin', url: 'https://www.linkedin.com/in/salmanfaraj/' },
+    { label: 'Salman on Instagram', icon: 'instagram', url: 'https://www.instagram.com/salmaaan.fr/' },
   ],
 };
