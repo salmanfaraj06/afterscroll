@@ -109,7 +109,7 @@ export function canMakeVideo() {
     try {
       const { canEncodeVideo, QUALITY_HIGH } = await import('mediabunny');
       return await canEncodeVideo('avc', { width: W, height: H, quality: QUALITY_HIGH, frameRate: FPS });
-    } catch { return false; }
+    } catch { support = null; return false; } // a failed chunk load must not stick: the next try asks again
   })();
   return support;
 }

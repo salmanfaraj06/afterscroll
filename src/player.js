@@ -699,6 +699,16 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
         vid.textContent = 'Try again';
       }
     });
+    // send the site to a friend. Only the site's own address and a generic line go out, nothing from the export.
+    el.querySelector('#friend')?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const fb = e.currentTarget;
+      const text = 'I just got my Instagram year on Afterscroll. Free, and nothing gets uploaded. What type are you?';
+      try {
+        if (navigator.share) { await navigator.share({ title: 'Afterscroll', text, url: CREDITS.site }); track('site_shared', { method: 'story_end' }); }
+        else { await navigator.clipboard.writeText(CREDITS.site); track('site_shared', { method: 'story_end_copy' }); fb.setAttribute('aria-label', 'Link copied'); }
+      } catch (err) { if (err?.name !== 'AbortError') console.error(err); }
+    });
     const btn = el.querySelector('#save');
     const idle = canShareFiles ? 'Share' : 'Save image';
     btn.textContent = idle;
