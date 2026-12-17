@@ -1,0 +1,127 @@
+/* The export guide: the landing's paper, ink and Archivo, set for long reading.
+   Body text 18px / 1.65 in a ~68ch column, real tables with captions, native <details> for questions.
+   Every colour pair used for text passes WCAG AA; tomato is only ever a mark, never small text. */
+.guide-body{background:var(--paper);color:var(--ink);color-scheme:light}
+.guide{--fg:var(--ink)}
+.guide a{color:inherit}
+/* buttons keep their own colours (the line above would otherwise turn the dark button's text dark too) */
+.guide a.l-btn{color:var(--paper)}
+.guide a.l-btn.ghost{color:var(--ink)}
+.guide :focus-visible{outline:3px solid var(--cobalt);outline-offset:3px;border-radius:4px}
+.guide main:focus{outline:none}
+
+.skip{position:absolute;left:12px;top:-60px;z-index:40;padding:12px 18px;border-radius:12px;background:var(--ink);color:var(--paper);font:700 15px/1 var(--text);text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
+
+.g-top .wordmark{display:inline-flex;align-items:center}
+.g-top .l-top-act{margin-left:auto}
+.g-top .l-chip.hot{color:var(--ink)}
+
+.g-crumbs{max-width:1200px;margin:0 auto;padding:18px var(--gut) 0}
+.g-crumbs ol{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px;font:600 14px/1.3 var(--text);color:color-mix(in srgb,var(--ink) 72%,transparent)}
+.g-crumbs li+li::before{content:"/";margin-right:6px;opacity:.6}
+.g-crumbs a{text-underline-offset:3px}
+
+.g-hero{max-width:1200px;margin:0 auto;padding:clamp(28px,5vw,64px) var(--gut) clamp(20px,3vw,36px)}
+.g-kicker{display:inline-flex;align-items:center;gap:8px;font:700 13px/1 var(--text);letter-spacing:.08em;text-transform:uppercase}
+.g-kicker::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--tomato)}
+.g-h1{margin-top:16px;font:900 clamp(44px,8vw,112px)/.88 var(--disp);font-stretch:66%;letter-spacing:-.035em;text-transform:uppercase;max-width:14ch;text-wrap:balance}
+.g-lede{margin-top:clamp(18px,2.5vw,28px);font:500 clamp(18px,1.6vw,22px)/1.5 var(--text);max-width:52ch}
+.g-meta{margin-top:18px;font:500 15px/1.5 var(--text);color:color-mix(in srgb,var(--ink) 74%,transparent)}
+.g-meta a{text-underline-offset:3px}
+
+/* the short version: a card you can stop at */
+.g-short{max-width:calc(1200px - 2 * var(--gut));margin:0 var(--gut) clamp(36px,5vw,64px);padding:clamp(22px,3vw,32px);border:3px solid var(--ink);border-radius:24px;background:var(--yolk);box-shadow:8px 8px 0 var(--ink)}
+@media (min-width:1264px){.g-short{margin-inline:auto}}
+.g-short h2{font:900 clamp(26px,3vw,36px)/.95 var(--disp);font-stretch:72%;text-transform:uppercase;letter-spacing:-.02em}
+.g-short ul{margin-top:14px;padding-left:1.2em;display:grid;gap:10px;font:500 17px/1.5 var(--text)}
+.g-short li::marker{color:var(--ink)}
+
+/* layout: contents on the side on wide screens, at the top on narrow ones */
+.g-layout{max-width:1200px;margin:0 auto;padding:0 var(--gut) clamp(48px,7vw,96px);display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:start}
+.g-toc{position:sticky;top:calc(var(--topH) + 24px);padding:20px 0;border-top:3px solid var(--ink)}
+.g-toc h2{font:700 13px/1 var(--text);letter-spacing:.08em;text-transform:uppercase}
+.g-toc ol{margin-top:14px;padding-left:1.4em;display:grid;gap:9px;font:600 15px/1.35 var(--text)}
+.g-toc a{text-decoration:none;background:linear-gradient(var(--tomato),var(--tomato)) 0 100%/0 2px no-repeat;padding-bottom:1px;transition:background-size .3s cubic-bezier(.16,1,.3,1)}
+.g-toc a:hover,.g-toc a[aria-current="true"]{background-size:100% 2px}
+.g-toc li::marker{font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--ink) 60%,transparent)}
+
+/* the reading column */
+.g-body{max-width:68ch;font:400 18px/1.65 var(--text)}
+.g-body section{scroll-margin-top:calc(var(--topH) + 20px)}
+.g-body section+section{margin-top:clamp(48px,6vw,72px)}
+.g-body h2{font:900 clamp(30px,3.6vw,46px)/.95 var(--disp);font-stretch:72%;letter-spacing:-.025em;text-transform:uppercase;text-wrap:balance;margin-bottom:18px}
+.g-body h3{font:800 21px/1.2 var(--disp);font-stretch:90%}
+.g-body p+p,.g-body p+ul,.g-body ul+p,.g-body ol+p,.g-body p+ol,.g-body .g-table+p,.g-body p+.g-table,.g-body .g-callout+p{margin-top:16px}
+.g-body a{text-decoration-thickness:2px;text-underline-offset:3px}
+.g-body a:hover{text-decoration-color:var(--tomato)}
+.g-body code{font:500 .84em/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;padding:.12em .36em;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow-wrap:anywhere}
+.g-body b{font-weight:700}
+.g-body ul,.g-body ol{padding-left:1.3em}
+.g-body li+li{margin-top:8px}
+
+.g-steps{counter-reset:s;list-style:none;padding:0!important;display:grid;gap:10px;margin-top:16px}
+.g-steps li{counter-increment:s;position:relative;padding:14px 16px 14px 60px;border:2px solid var(--ink);border-radius:16px;background:#fff;margin:0!important}
+.g-steps li::before{content:counter(s);position:absolute;left:14px;top:50%;translate:0 -50%;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--paper);font:900 16px/1 var(--disp)}
+
+.g-callout{margin-top:20px;padding:20px 22px;border-radius:18px;background:var(--ink);color:var(--paper)}
+.g-callout h3{color:var(--yolk)}
+.g-callout ul{margin-top:10px;font-size:17px}
+.g-callout code{background:color-mix(in srgb,var(--paper) 14%,transparent)}
+
+.g-know li{padding-left:4px}
+.g-know li::marker{content:"→  ";font-weight:700}
+.g-sidebar{margin-top:20px!important;padding:16px 18px;border-left:5px solid var(--tomato);background:#fff;border-radius:0 14px 14px 0}
+.g-learn li::marker{content:"?  ";font:900 1em var(--disp);color:var(--ink)}
+
+/* tables: scroll sideways on small screens instead of squashing */
+.g-table{margin-top:18px;overflow-x:auto;border:2px solid var(--ink);border-radius:16px;background:#fff}
+.g-table table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}
+.g-table caption{caption-side:top;text-align:left;padding:14px 16px 10px;font:800 16px/1.3 var(--disp);font-stretch:92%;border-bottom:2px solid var(--ink)}
+.g-table th,.g-table td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.g-table tbody tr:last-child>*{border-bottom:0}
+.g-table thead th{font:700 13px/1.2 var(--text);letter-spacing:.06em;text-transform:uppercase;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.g-table tbody th{font-weight:700;min-width:13ch}
+.g-table tbody th code{white-space:nowrap}
+
+/* questions */
+.g-faq details{border-bottom:2px solid var(--ink)}
+.g-faq details:first-of-type{border-top:2px solid var(--ink)}
+.g-faq summary{cursor:pointer;list-style:none;padding:18px 44px 18px 0;position:relative;font:800 19px/1.3 var(--disp);font-stretch:94%}
+.g-faq summary::-webkit-details-marker{display:none}
+.g-faq summary::after{content:"+";position:absolute;right:6px;top:50%;translate:0 -50%;font:900 28px/1 var(--disp);transition:rotate .3s}
+.g-faq details[open] summary::after{rotate:45deg}
+.g-faq details p{padding:0 0 20px;margin:0!important}
+
+.g-end{padding:clamp(26px,4vw,40px);border:3px solid var(--ink);border-radius:24px;background:var(--tomato);box-shadow:8px 8px 0 var(--ink)}
+.g-end p{font-size:19px;max-width:40ch}
+.g-end-act{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.g-end .l-btn.big{height:58px;font-size:18px}
+.g-end a.l-btn:hover{background:var(--paper);color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.g-end a.l-btn.ghost{border-color:var(--ink)}
+.g-end a.l-btn.ghost:hover{background:var(--yolk);color:var(--ink);box-shadow:none}
+
+.g-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px 24px;padding:28px var(--gut);background:var(--ink);color:var(--paper);font:500 15px/1.5 var(--text);--mark-gap:var(--ink)}
+.g-foot .wordmark{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
+.g-foot .as-mark{--mark-bow:var(--yolk);--mark-gap:var(--ink)}
+.g-foot a{text-underline-offset:3px}
+.g-foot :focus-visible{outline-color:var(--yolk)}
+
+@media (max-width:960px){
+  .g-layout{grid-template-columns:1fr}
+  .g-toc{position:static}
+}
+@media (max-width:560px){
+  .g-top .l-chip.hot{height:36px;padding:0 12px;font-size:13px}
+  .g-wide{display:none}
+  .g-table table{font-size:15px}
+  .g-table th,.g-table td{padding:10px 12px}
+  .g-table tbody th{min-width:0}
+  .g-table tbody th code{white-space:normal;word-break:break-all}
+  .g-body{font-size:17px}
+  .g-steps li{padding-left:54px}
+  .g-end .l-btn{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .skip,.g-toc a,.g-faq summary::after{transition:none}
+}

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="/gtm-init.js"></script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K3ZBN7QM"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3efe6" />
+    <title>Instagram data export: what’s in it and how to get it (2026 guide) | Afterscroll</title>
+    <meta name="description" content="What Instagram’s data export contains, how to download it on a phone or computer, HTML vs JSON, what you can learn from it, and the things to know before you start." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://afterscroll.pages.dev/instagram-data-export/" />
+    <meta property="og:title" content="Instagram data export: what’s in it and how to get it" />
+    <meta property="og:description" content="A plain guide to Instagram’s data export: what’s inside, how to get it on mobile and desktop, HTML vs JSON, and what you can learn from it." />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://afterscroll.pages.dev/instagram-data-export/" />
+    <meta property="og:site_name" content="Afterscroll" />
+    <meta property="og:image" content="https://afterscroll.pages.dev/og.png?v=5" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Afterscroll: your Instagram year as a story, rebuilt from your own data export." />
+    <meta property="article:published_time" content="2026-12-17" />
+    <meta property="article:modified_time" content="2026-12-17" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Instagram data export: what’s in it and how to get it" />
+    <meta name="twitter:description" content="What’s inside Instagram’s data export, how to get it on mobile and desktop, HTML vs JSON, and what you can learn from it." />
+    <meta name="twitter:image" content="https://afterscroll.pages.dev/og.png?v=5" />
+    <meta name="author" content="Salman Faraj" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://afterscroll.pages.dev/instagram-data-export/#article","headline":"Instagram data export: what’s in it and how to get it","description":"What Instagram’s data export contains, how to download it on a phone or computer, HTML vs JSON, what you can learn from it, and how Afterscroll builds an Instagram Wrapped from it.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://afterscroll.pages.dev/og.png","mainEntityOfPage":"https://afterscroll.pages.dev/instagram-data-export/","author":{"@type":"Person","name":"Salman Faraj","url":"https://github.com/salmanfaraj06"},"publisher":{"@type":"Organization","name":"Afterscroll","url":"https://afterscroll.pages.dev/","logo":{"@type":"ImageObject","url":"https://afterscroll.pages.dev/brand/afterscroll-icon-512.png"}},"isPartOf":{"@id":"https://afterscroll.pages.dev/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Afterscroll","item":"https://afterscroll.pages.dev/"},{"@type":"ListItem","position":2,"name":"Instagram data export guide","item":"https://afterscroll.pages.dev/instagram-data-export/"}]},{"@type":"HowTo","name":"How to download your Instagram data export","totalTime":"PT3M","step":[{"@type":"HowToStep","name":"Open Export your information","text":"In the Instagram app go to your profile, the menu, Settings and activity, then Meta Account or Accounts Center, Your information and permissions, Export your information. On a computer, open accountscenter.instagram.com/info_and_permissions/dyi/."},{"@type":"HowToStep","name":"Create the export","text":"Tap Create export, choose your Instagram profile, then Export to device."},{"@type":"HowToStep","name":"Pick the settings","text":"Choose the information to include, the date range, Format (JSON for tools, HTML for reading in a browser) and Media quality (Low keeps the file small). Then tap Start export."},{"@type":"HowToStep","name":"Download it","text":"When Instagram notifies you, open Export your information, find Available downloads and download the file within 4 days. Large accounts get several zip parts."}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long does the Instagram data export take?","acceptedAnswer":{"@type":"Answer","text":"Usually somewhere between a few minutes and a day. Instagram says it can take up to 30 days. Once it is ready, the download link works for 4 days."}},{"@type":"Question","name":"Should I choose HTML or JSON?","acceptedAnswer":{"@type":"Answer","text":"Both hold the same information. HTML is for reading in a web browser. JSON is structured data for tools such as Afterscroll. If you are unsure, choose JSON: you can still read it, while most tools cannot read HTML."}},{"@type":"Question","name":"Does the Instagram data export show who unfollowed me?","acceptedAnswer":{"@type":"Answer","text":"No. It lists your followers and the accounts you follow at the time of the export, and the accounts you recently unfollowed yourself, but not who unfollowed you."}},{"@type":"Question","name":"Does anyone get notified when I download my Instagram data?","acceptedAnswer":{"@type":"Answer","text":"No. The export is private to you. Instagram notifies you, and nobody else, when it is ready."}},{"@type":"Question","name":"Does the export include deleted messages and posts?","acceptedAnswer":{"@type":"Answer","text":"Generally no. Instagram says some deleted information may be kept for a while for safety and security reasons, but it does not appear in your export."}},{"@type":"Question","name":"Is it safe to upload my Instagram export to a website?","acceptedAnswer":{"@type":"Answer","text":"Treat the export like a diary: it holds your messages, login locations and contacts. Only open it in a tool you trust, and prefer one that reads it on your own device. Afterscroll reads the zip inside your browser tab and has no server that could receive it."}}]}]}</script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body class="guide-body">
+    <a class="skip" href="#content">Skip to the guide</a>
+
+    <div class="landing guide">
+      <header class="l-top g-top">
+        <a class="wordmark" href="/" aria-label="Afterscroll home"><svg class="as-mark" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="104" cy="92" r="56" fill="none" stroke="currentColor" stroke-width="30"/><g transform="translate(76 140.5) rotate(0)"><g stroke="var(--mark-gap, #f3efe6)" stroke-width="20" stroke-linejoin="round"><path d="M-5.35 -4.91L-25.83 24.21L-17.81 22.81L-16.41 30.83L4.07 1.71Z M-4.07 1.71L16.41 30.83L17.81 22.81L25.83 24.21L5.35 -4.91Z" fill="var(--mark-gap, #f3efe6)"/><path d="M0 -6.4C-10.24 -31.36 -36.48 -28.8 -35.2 -1.92C-34.24 19.84 -12.16 16.64 0 6.4Z M0 -6.4C10.24 -31.36 36.48 -28.8 35.2 -1.92C34.24 19.84 12.16 16.64 0 6.4Z" fill="var(--mark-gap, #f3efe6)"/><rect x="-9.28" y="-11.52" width="18.56" height="23.04" rx="5.44" fill="var(--mark-gap, #f3efe6)"/></g><path d="M-5.35 -4.91L-25.83 24.21L-17.81 22.81L-16.41 30.83L4.07 1.71Z M-4.07 1.71L16.41 30.83L17.81 22.81L25.83 24.21L5.35 -4.91Z" fill="var(--mark-bow, currentColor)"/><path d="M0 -6.4C-10.24 -31.36 -36.48 -28.8 -35.2 -1.92C-34.24 19.84 -12.16 16.64 0 6.4Z M0 -6.4C10.24 -31.36 36.48 -28.8 35.2 -1.92C34.24 19.84 12.16 16.64 0 6.4Z" fill="var(--mark-bow, currentColor)"/><path d="M-13.44 -4.48C-17.92 -16 -27.52 -14.72 -26.88 -2.56C-26.24 6.4 -18.56 5.76 -13.44 -4.48Z M13.44 -4.48C17.92 -16 27.52 -14.72 26.88 -2.56C26.24 6.4 18.56 5.76 13.44 -4.48Z" fill="var(--mark-gap, #f3efe6)"/><rect x="-9.28" y="-11.52" width="18.56" height="23.04" rx="5.44" fill="var(--mark-bow, currentColor)"/></g></svg>Afterscroll</a>
+        <div class="l-top-act">
+          <a class="l-chip hot" href="/#start"><span>Get my <span class="g-wide">Instagram </span>Wrapped</span></a>
+        </div>
+      </header>
+
+      <main id="content" tabindex="-1">
+        <nav class="g-crumbs" aria-label="Breadcrumb">
+          <ol><li><a href="/">Afterscroll</a></li><li aria-current="page">Instagram data export guide</li></ol>
+        </nav>
+
+        <header class="g-hero">
+          <p class="g-kicker">The guide</p>
+          <h1 class="g-h1">Your Instagram data export, explained</h1>
+          <p class="g-lede">What’s actually in the file Instagram lets you download, how to get it on a phone or a computer, which format to pick, and what you can learn from it.</p>
+          <p class="g-meta">By <a href="https://github.com/salmanfaraj06" target="_blank" rel="noopener">Salman Faraj<span class="sr"> (opens in a new tab)</span></a>, who built Afterscroll · Updated <time datetime="2026-12-17">17 December 2026</time> · About a 9 minute read</p>
+        </header>
+
+        <section class="g-short" aria-labelledby="shortH">
+          <h2 id="shortH">The short version</h2>
+          <ul>
+            <li><b>What it is:</b> a zip of everything Instagram holds about your account: messages, likes, comments, saves, follows, searches, logins and the ad profile it built on you.</li>
+            <li><b>Where:</b> Settings → Meta Account (or Accounts Center) → Your information and permissions → <b>Export your information</b>.</li>
+            <li><b>Pick JSON</b> if a tool is going to read it, HTML if you just want to browse it. When in doubt, JSON.</li>
+            <li><b>Timing:</b> usually minutes to a day (Instagram allows itself up to 30 days). The download link lasts <b>4 days</b>.</li>
+            <li><b>It’s sensitive.</b> Treat it like your diary, because that’s roughly what it is.</li>
+          </ul>
+        </section>
+
+        <div class="g-layout">
+          <nav class="g-toc" aria-labelledby="tocH">
+            <h2 id="tocH">On this page</h2>
+            <ol>
+              <li><a href="#what">What the export is</a></li>
+              <li><a href="#inside">What’s inside</a></li>
+              <li><a href="#formats">HTML or JSON</a></li>
+              <li><a href="#phone">How to get it on a phone</a></li>
+              <li><a href="#computer">How to get it on a computer</a></li>
+              <li><a href="#know">Things to know first</a></li>
+              <li><a href="#learn">What you can learn from it</a></li>
+              <li><a href="#afterscroll">How Afterscroll uses it</a></li>
+              <li><a href="#faq">Questions people ask</a></li>
+            </ol>
+          </nav>
+
+          <article class="g-body">
+            <section id="what" aria-labelledby="whatH">
+              <h2 id="whatH">What the Instagram data export is</h2>
+              <p>The Instagram data export is a copy of the information Instagram holds about your account, packaged as one or more zip files. You request it from your account settings, Instagram prepares it in the background, and you download it once it’s ready. Every Meta app offers this, in part because privacy laws such as the GDPR give people the right to a copy of their data.</p>
+              <p>It helps to know what the export is not. It isn’t a summary or a report: there are no charts, no “top friend” and no year in review (as of December 2026, Instagram still has no Wrapped of its own). It’s a set of raw records, such as each like with its time and account, each message in each chat, and each follow. Any insight, from your busiest hour to your most-messaged person, has to be counted from those records by you or by a tool.</p>
+            </section>
+
+            <section id="inside" aria-labelledby="insideH">
+              <h2 id="insideH">What’s inside: about a dozen folders and a surprising amount of you</h2>
+              <p>For a sense of scale, my own export, with photos and videos included, came to roughly 1,300 files and 370 MB, and 278 of those folders were individual DM conversations. Yours will differ with how much you use Instagram, the date range and the media quality you pick. The top-level folders look like this:</p>
+              <div class="g-table" role="region" aria-labelledby="foldersCap" tabindex="0">
+                <table>
+                  <caption id="foldersCap">Folders in a 2026 Instagram export and what they hold</caption>
+                  <thead><tr><th scope="col">Folder</th><th scope="col">What’s in it</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row"><code>your_instagram_activity</code></th><td>The big one. Likes, comments, saved posts and songs, story interactions (polls, quizzes, story likes, stories you viewed), the posts and stories you made, and <b>messages</b>: one folder per chat.</td></tr>
+                    <tr><th scope="row"><code>connections</code></th><td>Followers, following, close friends, follow requests, contacts you synced, and accounts <i>you</i> recently unfollowed.</td></tr>
+                    <tr><th scope="row"><code>media</code></th><td>The actual photo and video files from your posts and stories, at the quality you chose.</td></tr>
+                    <tr><th scope="row"><code>ads_information</code></th><td>Ads, posts and videos you viewed (recent weeks only), the interest categories used to target ads at you, and advertisers using your activity.</td></tr>
+                    <tr><th scope="row"><code>logged_information</code></th><td>Recent searches (accounts and words), links you opened inside Instagram, and past insights if you had a professional account.</td></tr>
+                    <tr><th scope="row"><code>personal_information</code></th><td>Profile details, places Instagram thinks you’re interested in, where it thinks your profile is based, and device information.</td></tr>
+                    <tr><th scope="row"><code>security_and_login_information</code></th><td>Login and logout history with devices and approximate locations, last known location, and sign-up details.</td></tr>
+                    <tr><th scope="row"><code>apps_and_websites_off_of_instagram</code></th><td>Activity that other apps and websites shared with Meta about you.</td></tr>
+                    <tr><th scope="row"><code>preferences</code></th><td>Topics you asked to see more or less of.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Folder and file names shift a little every few months (Meta renames things without much ceremony), so treat this as a map, not a contract.</p>
+            </section>
+
+            <section id="formats" aria-labelledby="formatsH">
+              <h2 id="formatsH">HTML or JSON: same information, different readers</h2>
+              <p>This is the one setting that trips people up most, so it’s worth being precise. Both formats contain the same records. The difference is who they’re written for.</p>
+              <div class="g-table" role="region" aria-labelledby="formatsCap" tabindex="0">
+                <table>
+                  <caption id="formatsCap">HTML and JSON exports compared</caption>
+                  <thead><tr><th scope="col"></th><th scope="col">HTML</th><th scope="col">JSON</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Made for</th><td>People: open it and click around</td><td>Programs: structured, machine-readable data</td></tr>
+                    <tr><th scope="row">How it opens</th><td>In any web browser, as linked pages</td><td>In a text editor or a tool that reads it</td></tr>
+                    <tr><th scope="row">Good for</th><td>Scrolling through old messages or comments</td><td>Counting, charting, building a Wrapped</td></tr>
+                    <tr><th scope="row">Works with Afterscroll</th><td>No</td><td>Yes</td></tr>
+                    <tr><th scope="row">The catch</th><td>Hard for any tool to analyze reliably</td><td>Unfriendly to read raw (and emoji look garbled, see below)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>My honest advice: pick <b>JSON</b> unless you know you only want to read. You can still open JSON files and make sense of them, but almost no tool can work with the HTML version. Instagram starts the format on HTML, which is why “it says my export is HTML” is the most common question I get.</p>
+            </section>
+
+            <section id="phone" aria-labelledby="phoneH">
+              <h2 id="phoneH">How to get it on a phone (about 2 minutes of tapping)</h2>
+              <p>The menu names vary a bit between phones and app versions (some say <b>Accounts Center</b> or <b>Accounts Centre</b>, newer ones say <b>Meta Account</b>), but the path is the same in the iPhone and Android apps:</p>
+              <ol class="g-steps">
+                <li>Open your <b>profile</b> and tap <b>☰</b> (the menu, top right), then <b>Settings and activity</b>.</li>
+                <li>Tap <b>Meta Account</b> (or <b>Accounts Center</b>) near the top.</li>
+                <li>Tap <b>Your information and permissions</b>, then <b>Export your information</b>.</li>
+                <li>Tap <b>Create export</b>, choose your Instagram profile, then <b>Export to device</b>.</li>
+                <li>Check the settings (see below), then tap <b>Start export</b>. You may be asked for your password.</li>
+              </ol>
+              <div class="g-callout" role="note" aria-labelledby="setH">
+                <h3 id="setH">The settings that matter</h3>
+                <ul>
+                  <li><b>Customize information:</b> “All available information” is simplest. If you trim it, keep messages, likes, comments, saved, followers and story interactions.</li>
+                  <li><b>Date range:</b> “Last year” for a yearly recap, or “All time” if you want to look back further.</li>
+                  <li><b>Format: JSON.</b> It starts on HTML, so change it.</li>
+                  <li><b>Media quality: Low.</b> High-quality video makes the file MUCH bigger and adds nothing to the numbers.</li>
+                </ul>
+              </div>
+              <p>When it’s ready, Instagram sends a notification and an email. Go back to <b>Export your information</b>, find it under <b>Available downloads</b> and tap <b>Download</b>. On an iPhone the zip lands in the Files app (usually the Downloads folder); on Android, in your Downloads.</p>
+            </section>
+
+            <section id="computer" aria-labelledby="computerH">
+              <h2 id="computerH">How to get it on a computer (the fastest route)</h2>
+              <p>If you’re logged in to Instagram in a browser, you can skip the menus entirely and open <a href="https://accountscenter.instagram.com/info_and_permissions/dyi/" target="_blank" rel="noopener noreferrer">Export your information in Accounts Center<span class="sr"> (opens in a new tab)</span></a>. Otherwise:</p>
+              <ol class="g-steps">
+                <li>On instagram.com, click <b>More</b> (bottom left), then <b>Settings</b>.</li>
+                <li>Click <b>Meta Account</b> (or <b>Accounts Center</b>), then <b>Your information and permissions</b>.</li>
+                <li>Click <b>Export your information</b>, then <b>Create export</b>.</li>
+                <li>Choose your profile, click <b>Next</b>, then <b>Export to device</b>.</li>
+                <li>Set the format to <b>JSON</b> and media quality to <b>Low</b>, then click <b>Start export</b>.</li>
+              </ol>
+              <p>Downloading on a computer is easier when the export is big: there’s more storage, and several zip parts are less fiddly to handle than on a phone.</p>
+            </section>
+
+            <section id="know" aria-labelledby="knowH">
+              <h2 id="knowH">Things to know before you start</h2>
+              <ul class="g-know">
+                <li><b>The link expires after 4 days.</b> If you miss it, create a new export. A calendar reminder helps more than you’d think.</li>
+                <li><b>Big accounts get several zip files.</b> They’re parts of one export. Keep them together; any single part can look empty on its own.</li>
+                <li><b>Some logs only go back a few weeks.</b> Videos watched, posts viewed, ads viewed and stories viewed are short rolling logs, not your whole year. Anyone who shows you “videos watched in 2026” from these files is extrapolating (Afterscroll labels its estimate as one).</li>
+                <li><b>It doesn’t say who unfollowed you.</b> You get followers and following as they stand today, plus accounts <i>you</i> unfollowed. Comparing two exports taken months apart is the only honest way to spot who left.</li>
+                <li><b>Deleted things mostly aren’t there.</b> Instagram says some deleted information may be kept temporarily for safety reasons, but it doesn’t appear in the export.</li>
+                <li><b>Emoji and accents look broken in the raw JSON.</b> A “😂” can show up as <code>ðŸ˜‚</code> and “é” as <code>Ã©</code>. It’s a quirk of how Meta writes the text, not corruption; tools that read the export have to repair it (Afterscroll does).</li>
+                <li><b>Times are in UTC.</b> Timestamps are seconds since 1970 in universal time, so anything about “your 2 AM hour” needs converting to your own time zone first.</li>
+                <li><b>Open it in a real browser.</b> Picking a large zip inside Instagram’s or TikTok’s built-in browser often fails. Use Safari or Chrome.</li>
+              </ul>
+              <p class="g-sidebar"><b>Sidebar:</b> the export is one of the most personal files you’ll ever download. It has your private messages, where you logged in from and the contacts you synced. Don’t email it around, don’t leave it in a shared folder, and be picky about which websites you hand it to. If a tool asks you to upload it to its servers, ask yourself what it needs that for.</p>
+            </section>
+
+            <section id="learn" aria-labelledby="learnH">
+              <h2 id="learnH">What you can actually learn from it</h2>
+              <p>Once you stop thinking of it as a dump and start thinking of it as a log, a lot of fun questions become answerable. A few, and where the answer lives:</p>
+              <ul class="g-learn">
+                <li><b>When are you on Instagram?</b> Every like, message and save has a timestamp, so your busiest hour and your late-night habit fall right out.</li>
+                <li><b>Who do you really talk to?</b> Message counts per chat show your number one person, how lopsided the inbox is, and your longest streak.</li>
+                <li><b>How fast do you reply?</b> The gaps between their message and your answer, chat by chat.</li>
+                <li><b>How do you text?</b> Your most-sent emoji, favorite words and habits like “lmao” versus “haha”.</li>
+                <li><b>What do you like versus what you save?</b> Liked posts and saved posts often tell two different stories about your taste.</li>
+                <li><b>What does Instagram think you are?</b> The ad-interest categories are Meta’s guesses about you, and they’re often hilariously off.</li>
+                <li><b>How has your circle changed?</b> Follows over time, and the accounts you let go.</li>
+              </ul>
+              <p>What you can’t learn: anything about other people’s behavior toward you beyond the messages you exchanged. No profile visitors, no “who viewed your story” history, no unfollowers. Those just aren’t in the file.</p>
+            </section>
+
+            <section id="afterscroll" aria-labelledby="asH">
+              <h2 id="asH">How Afterscroll turns the export into an Instagram Wrapped</h2>
+              <p>Afterscroll exists because Instagram never made a Wrapped, and the export is the only place your year is written down. When you drop the zip on the page, your browser opens it and reads the JSON files right there in the tab. There’s no server to send it to (that’s not a policy, it’s how the thing is built), and closing the tab throws it away. It’s open source, so you can check.</p>
+              <p>It only opens the files it needs. Here’s roughly what feeds which card:</p>
+              <div class="g-table" role="region" aria-labelledby="cardsCap" tabindex="0">
+                <table>
+                  <caption id="cardsCap">Which export files feed which Afterscroll cards</caption>
+                  <thead><tr><th scope="col">Card</th><th scope="col">Read from</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Likes, your clock, your year by month</th><td><code>likes/liked_posts.json</code> plus the timestamps on everything else</td></tr>
+                    <tr><th scope="row">Number one chat, reply speed, streaks</th><td><code>messages/inbox/…/message_1.json</code> (each chat)</td></tr>
+                    <tr><th scope="row">Most-sent emoji, word and reaction; texting age</th><td>Your own messages, about 30 typing habits compared with the people you text</td></tr>
+                    <tr><th scope="row">Saves and hashtags</th><td><code>saved/saved_posts.json</code></td></tr>
+                    <tr><th scope="row">Stories watched, polls, story likes</th><td><code>story_interactions/</code> files (short logs are estimated and labeled)</td></tr>
+                    <tr><th scope="row">Your posts and stories</th><td><code>media/posts_1.json</code>, <code>media/stories.json</code></td></tr>
+                    <tr><th scope="row">Follows, followers and unfollows</th><td><code>connections/followers_and_following/</code> (counts only, never names)</td></tr>
+                    <tr><th scope="row">Saved songs, searches, ad profile</th><td><code>saved_music.json</code>, <code>word_or_phrase_searches.json</code>, the ad-interest file</td></tr>
+                    <tr><th scope="row">Your personality type</th><td>About 22 habits from all of the above, scored by fixed rules in your browser (no AI)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>It never opens your login history, synced contacts, payment details or device files. And a card only appears when your data can honestly support it: if your export doesn’t have enough messages for a reply-speed card, you simply don’t get one, rather than a made-up number.</p>
+            </section>
+
+            <section id="faq" class="g-faq" aria-labelledby="faqH2">
+              <h2 id="faqH2">Questions people ask</h2>
+              <details><summary>How long does the Instagram data export take?</summary><p>Usually somewhere between a few minutes and a day, depending on how much is in your account. Instagram says it can take up to 30 days. Once it’s ready, the download link works for 4 days.</p></details>
+              <details><summary>I chose HTML by mistake. What now?</summary><p>Create a new export with <b>Format → JSON</b>. Everything else can stay the same. You can delete the old one from <b>Past requests</b>.</p></details>
+              <details><summary>Does the export show who unfollowed me?</summary><p>No. It lists followers and following as they are now, and the accounts you unfollowed yourself. To see who left, you’d need two exports from different dates and compare the follower lists.</p></details>
+              <details><summary>Does anyone get notified when I download my data?</summary><p>No. The export is private to you, and the only notification goes to you when it’s ready.</p></details>
+              <details><summary>Does it include deleted messages or posts?</summary><p>Generally not. Instagram says some deleted information may be kept for a while for safety and security reasons, but it won’t appear in your export.</p></details>
+              <details><summary>Why did I get several zip files?</summary><p>Large exports are split into parts. They belong together: unzip them into one folder, or select all of them at once when a tool asks for the file.</p></details>
+              <details><summary>Can I download someone else’s Instagram data?</summary><p>No. You can only export accounts you can log in to, and Instagram may ask for the password again before the download.</p></details>
+              <details><summary>I can’t find “Export your information”.</summary><p>In <b>Settings and activity</b>, use the search bar and type “export”. On a computer, open the <a href="https://accountscenter.instagram.com/info_and_permissions/dyi/" target="_blank" rel="noopener noreferrer">export page directly<span class="sr"> (opens in a new tab)</span></a>.</p></details>
+              <details><summary>Is it safe to upload my export to a website?</summary><p>Only to one you trust, and ideally one that reads it on your device instead of uploading it. Your export includes private messages and login locations. Afterscroll reads it inside your browser tab, keeps nothing, and its code is public.</p></details>
+              <details><summary>Can I get just my messages or just my likes?</summary><p>Yes. Under <b>Customize information</b> you can pick specific types. The file gets smaller, but a tool like Afterscroll will have fewer cards to show.</p></details>
+            </section>
+
+            <section class="g-end" aria-labelledby="endH">
+              <h2 id="endH">Got your zip?</h2>
+              <p>The export is your year written down in the most boring possible format. It deserves a better reading than that.</p>
+              <div class="g-end-act">
+                <a class="l-btn big" href="/#start">Drop it on Afterscroll <span aria-hidden="true">→</span></a>
+                <a class="l-btn big ghost" href="/?demo">Watch a demo year</a>
+              </div>
+            </section>
+          </article>
+        </div>
+      </main>
+
+      <footer class="g-foot">
+        <a class="wordmark sm" href="/" aria-label="Afterscroll home"><svg class="as-mark" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="104" cy="92" r="56" fill="none" stroke="currentColor" stroke-width="30"/><g transform="translate(76 140.5) rotate(0)"><g stroke="var(--mark-gap, #f3efe6)" stroke-width="20" stroke-linejoin="round"><path d="M-5.35 -4.91L-25.83 24.21L-17.81 22.81L-16.41 30.83L4.07 1.71Z M-4.07 1.71L16.41 30.83L17.81 22.81L25.83 24.21L5.35 -4.91Z" fill="var(--mark-gap, #f3efe6)"/><path d="M0 -6.4C-10.24 -31.36 -36.48 -28.8 -35.2 -1.92C-34.24 19.84 -12.16 16.64 0 6.4Z M0 -6.4C10.24 -31.36 36.48 -28.8 35.2 -1.92C34.24 19.84 12.16 16.64 0 6.4Z" fill="var(--mark-gap, #f3efe6)"/><rect x="-9.28" y="-11.52" width="18.56" height="23.04" rx="5.44" fill="var(--mark-gap, #f3efe6)"/></g><path d="M-5.35 -4.91L-25.83 24.21L-17.81 22.81L-16.41 30.83L4.07 1.71Z M-4.07 1.71L16.41 30.83L17.81 22.81L25.83 24.21L5.35 -4.91Z" fill="var(--mark-bow, currentColor)"/><path d="M0 -6.4C-10.24 -31.36 -36.48 -28.8 -35.2 -1.92C-34.24 19.84 -12.16 16.64 0 6.4Z M0 -6.4C10.24 -31.36 36.48 -28.8 35.2 -1.92C34.24 19.84 12.16 16.64 0 6.4Z" fill="var(--mark-bow, currentColor)"/><path d="M-13.44 -4.48C-17.92 -16 -27.52 -14.72 -26.88 -2.56C-26.24 6.4 -18.56 5.76 -13.44 -4.48Z M13.44 -4.48C17.92 -16 27.52 -14.72 26.88 -2.56C26.24 6.4 18.56 5.76 13.44 -4.48Z" fill="var(--mark-gap, #f3efe6)"/><rect x="-9.28" y="-11.52" width="18.56" height="23.04" rx="5.44" fill="var(--mark-bow, currentColor)"/></g></svg>Afterscroll</a>
+        <p>Independent and open source. Not affiliated with Instagram or Meta. <a href="https://github.com/salmanfaraj06/afterscroll" target="_blank" rel="noopener">Read the code<span class="sr"> (opens in a new tab)</span></a>.</p>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/guide.js"></script>
+  </body>
+</html>

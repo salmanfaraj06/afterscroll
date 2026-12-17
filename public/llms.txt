@@ -33,6 +33,10 @@
 - An Instagram personality type (for example Double Texter, 3 AM Scroller, Group Chat CEO, Professional Lurker), worked out from about 22 habits by a rule-based engine in the browser
 - A summary poster of the year
 
+## Guide
+
+- Instagram data export guide: https://afterscroll.pages.dev/instagram-data-export/ (what the export contains, how to get it on mobile and desktop, HTML vs JSON, what you can learn from it, and how Afterscroll uses it)
+
 ## How to get the Instagram export
 
 1. In the Instagram app: profile, then the menu, then Settings and activity, then Meta Account (Accounts Centre on some phones), then Your information and permissions, then Export your information, then Create export. On a computer: https://accountscenter.instagram.com/info_and_permissions/dyi/
