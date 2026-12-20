@@ -8,6 +8,7 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         guide: resolve(import.meta.dirname, 'instagram-data-export/index.html'),
+        ai: resolve(import.meta.dirname, 'ai/index.html'),
       },
     },
   },

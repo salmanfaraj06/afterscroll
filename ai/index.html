@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="/gtm-init.js"></script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K3ZBN7QM"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3efe6" />
+    <title>Instagram Wrapped in Claude, ChatGPT, Cursor and your terminal | Afterscroll</title>
+    <meta name="description" content="Make your Instagram Wrapped with your own AI: an MCP server for Claude and Cursor, a Claude Code plugin, a ChatGPT GPT, npx afterscroll and a JavaScript library. Your export never reaches Afterscroll." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://afterscroll.fyi/ai/" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="Afterscroll for AI agents" />
+    <meta property="og:title" content="Afterscroll for AI and developers" />
+    <meta property="og:description" content="Your Instagram Wrapped from Claude, ChatGPT, Cursor or a terminal: an MCP server, a Claude Code plugin, npx afterscroll and a library." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://afterscroll.fyi/ai/" />
+    <meta property="og:site_name" content="Afterscroll" />
+    <meta property="og:image" content="https://afterscroll.fyi/og.png?v=5" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Afterscroll: your Instagram year as a story, rebuilt from your own data export." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Afterscroll for AI and developers" />
+    <meta name="twitter:description" content="Your Instagram Wrapped from Claude, ChatGPT, Cursor or a terminal. Nothing is uploaded." />
+    <meta name="twitter:image" content="https://afterscroll.fyi/og.png?v=5" />
+    <meta name="author" content="Salman Faraj" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Afterscroll","alternateName":"afterscroll (npm)","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux (Node.js 20+)","description":"An Instagram Wrapped made from your own Instagram data export, as a website, a command line tool, an MCP server for AI apps, a Claude Code plugin and a JavaScript library. Nothing is uploaded.","url":"https://afterscroll.fyi/ai/","downloadUrl":"https://www.npmjs.com/package/afterscroll","softwareVersion":"1.2.1","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"codeRepository":"https://github.com/salmanfaraj06/afterscroll","author":{"@type":"Person","name":"Salman Faraj","url":"https://github.com/salmanfaraj06"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Afterscroll","item":"https://afterscroll.fyi/"},{"@type":"ListItem","position":2,"name":"For AI and developers","item":"https://afterscroll.fyi/ai/"}]}]}</script>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body class="guide-body">
+    <a class="skip" href="#content">Skip to the page</a>
+
+    <div class="landing guide">
+      <header class="l-top g-top">
+        <a class="wordmark" href="/" aria-label="Afterscroll home"><svg class="as-mark" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="104" cy="92" r="56" fill="none" stroke="currentColor" stroke-width="30"/><g transform="translate(76 140.5) rotate(0)"><g stroke="var(--mark-gap, #f3efe6)" stroke-width="20" stroke-linejoin="round"><path d="M-5.35 -4.91L-25.83 24.21L-17.81 22.81L-16.41 30.83L4.07 1.71Z M-4.07 1.71L16.41 30.83L17.81 22.81L25.83 24.21L5.35 -4.91Z" fill="var(--mark-gap, #f3efe6)"/><path d="M0 -6.4C-10.24 -31.36 -36.48 -28.8 -35.2 -1.92C-34.24 19.84 -12.16 16.64 0 6.4Z M0 -6.4C10.24 -31.36 36.48 -28.8 35.2 -1.92C34.24 19.84 12.16 16.64 0 6.4Z" fill="var(--mark-gap, #f3efe6)"/><rect x="-9.28" y="-11.52" width="18.56" height="23.04" rx="5.44" fill="var(--mark-gap, #f3efe6)"/></g><path d="M-5.35 -4.91L-25.83 24.21L-17.81 22.81L-16.41 30.83L4.07 1.71Z M-4.07 1.71L16.41 30.83L17.81 22.81L25.83 24.21L5.35 -4.91Z" fill="var(--mark-bow, currentColor)"/><path d="M0 -6.4C-10.24 -31.36 -36.48 -28.8 -35.2 -1.92C-34.24 19.84 -12.16 16.64 0 6.4Z M0 -6.4C10.24 -31.36 36.48 -28.8 35.2 -1.92C34.24 19.84 12.16 16.64 0 6.4Z" fill="var(--mark-bow, currentColor)"/><path d="M-13.44 -4.48C-17.92 -16 -27.52 -14.72 -26.88 -2.56C-26.24 6.4 -18.56 5.76 -13.44 -4.48Z M13.44 -4.48C17.92 -16 27.52 -14.72 26.88 -2.56C26.24 6.4 18.56 5.76 13.44 -4.48Z" fill="var(--mark-gap, #f3efe6)"/><rect x="-9.28" y="-11.52" width="18.56" height="23.04" rx="5.44" fill="var(--mark-bow, currentColor)"/></g></svg>Afterscroll</a>
+        <div class="l-top-act">
+          <a class="l-chip hot" href="/#start"><span>Get my <span class="g-wide">Instagram </span>Wrapped</span></a>
+        </div>
+      </header>
+
+      <main id="content" tabindex="-1">
+        <nav class="g-crumbs" aria-label="Breadcrumb">
+          <ol><li><a href="/">Afterscroll</a></li><li aria-current="page">For AI and developers</li></ol>
+        </nav>
+
+        <header class="g-hero">
+          <p class="g-kicker">New in December 2026 · version 1.2.1</p>
+          <h1 class="g-h1">Your Instagram Wrapped, from your own AI</h1>
+          <p class="g-lede">Some people would rather ask Claude or ChatGPT than drop a zip on a website. Afterscroll now runs inside the AI apps and tools you already use, with the same cards and the same numbers as the site, and your export still never reaches Afterscroll.</p>
+          <p class="g-meta">By <a href="https://github.com/salmanfaraj06" target="_blank" rel="noopener">Salman Faraj<span class="sr"> (opens in a new tab)</span></a> · Free and open source (MIT) · <a href="https://www.npmjs.com/package/afterscroll" target="_blank" rel="noopener">npm<span class="sr"> (opens in a new tab)</span></a> · <a href="https://github.com/salmanfaraj06/afterscroll" target="_blank" rel="noopener">GitHub<span class="sr"> (opens in a new tab)</span></a></p>
+        </header>
+
+        <section class="g-short" aria-labelledby="shortH">
+          <h2 id="shortH">Pick where you are</h2>
+          <ul>
+            <li><b>Claude Desktop, Cursor, VS Code or any MCP app:</b> add the <a href="#mcp">MCP server</a>, then ask “make my Instagram Wrapped”.</li>
+            <li><b>Claude Code:</b> install the <a href="#claude-code">plugin</a> and type <code>/wrapped</code>.</li>
+            <li><b>ChatGPT:</b> use the <a href="#chatgpt">Instagram Wrapped GPT</a> kit.</li>
+            <li><b>A terminal:</b> <code>npx afterscroll your-export.zip</code>, <a href="#cli">more below</a>.</li>
+            <li><b>Your own code:</b> <code>npm i afterscroll</code> is a <a href="#library">parser for Instagram data exports</a>.</li>
+            <li><b>No AI at all:</b> <a href="/#start">the website</a> still reads the zip in your browser tab.</li>
+          </ul>
+        </section>
+
+        <div class="g-layout">
+          <nav class="g-toc" aria-labelledby="tocH">
+            <h2 id="tocH">On this page</h2>
+            <ol>
+              <li><a href="#private">Where your data goes</a></li>
+              <li><a href="#mcp">MCP server</a></li>
+              <li><a href="#claude-code">Claude Code plugin</a></li>
+              <li><a href="#chatgpt">ChatGPT</a></li>
+              <li><a href="#cli">Command line</a></li>
+              <li><a href="#library">Library</a></li>
+              <li><a href="#links">Wrapped links</a></li>
+              <li><a href="#new">What’s new</a></li>
+            </ol>
+          </nav>
+
+          <article class="g-body">
+            <section id="private" aria-labelledby="privateH">
+              <h2 id="privateH">Where your data goes</h2>
+              <p>Afterscroll has no server that could receive your export, and that doesn’t change here. Every tool on this page runs on your own computer: it reads the zip, counts your year, and saves a page you open in your browser.</p>
+              <p>The one difference is the AI you choose. If you ask Claude or ChatGPT to make your Wrapped, they see the headline numbers the tool hands back (your top chat, your type, your busiest hour), the same as anything else you share with them. If you’d rather no AI sees anything, use the website or the command line.</p>
+            </section>
+
+            <section id="mcp" aria-labelledby="mcpH">
+              <h2 id="mcpH">MCP server: Claude Desktop, Cursor, VS Code and more</h2>
+              <p>MCP lets AI apps use tools on your computer. Afterscroll’s server gives them three:</p>
+              <ul>
+                <li><code>instagram_wrapped</code> makes your Wrapped, saves it as a page and opens it in your browser.</li>
+                <li><code>instagram_wrapped_years</code> lists the years your export covers.</li>
+                <li><code>instagram_export_guide</code> walks you through downloading your export.</li>
+              </ul>
+              <p>You need <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js 20 or newer<span class="sr"> (opens in a new tab)</span></a>. Add this to your app’s MCP settings (Claude Desktop: Settings → Developer → Edit config; Cursor: <code>.cursor/mcp.json</code>):</p>
+              <div class="g-callout" role="note" aria-labelledby="cfgH">
+                <h3 id="cfgH">MCP config</h3>
+                <p><code>{ "mcpServers": { "afterscroll": { "command": "npx", "args": ["-y", "afterscroll", "mcp"] } } }</code></p>
+              </div>
+              <p>Restart the app, then ask: <i>“Make my Instagram Wrapped from the Instagram zip in my Downloads.”</i> It’s listed in the official <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.salmanfaraj06/afterscroll" target="_blank" rel="noopener">MCP Registry<span class="sr"> (opens in a new tab)</span></a> as <code>io.github.salmanfaraj06/afterscroll</code>.</p>
+            </section>
+
+            <section id="claude-code" aria-labelledby="ccH">
+              <h2 id="ccH">Claude Code plugin</h2>
+              <p>In Claude Code, run:</p>
+              <div class="g-callout" role="note" aria-labelledby="ccCmdH">
+                <h3 id="ccCmdH">Install</h3>
+                <p><code>/plugin install afterscroll --marketplace salmanfaraj06/afterscroll</code></p>
+              </div>
+              <p>On older versions: <code>/plugin marketplace add salmanfaraj06/afterscroll</code>, then <code>/plugin install afterscroll@afterscroll</code>. You get the MCP server, a skill that knows how to help, and a command: <code>/wrapped ~/Downloads/instagram-export.zip</code>. Leave the path out and it looks in your Downloads.</p>
+            </section>
+
+            <section id="chatgpt" aria-labelledby="gptH">
+              <h2 id="gptH">ChatGPT</h2>
+              <p>ChatGPT can run Afterscroll in its code sandbox when you upload your export to a GPT set up for it. The instructions and files to make one are in <a href="https://github.com/salmanfaraj06/afterscroll/tree/main/gpt" target="_blank" rel="noopener"><code>gpt/</code> on GitHub<span class="sr"> (opens in a new tab)</span></a>. With ChatGPT, your export goes to OpenAI, the AI you chose, and never to Afterscroll.</p>
+            </section>
+
+            <section id="cli" aria-labelledby="cliH">
+              <h2 id="cliH">Command line</h2>
+              <p>With Node.js 20 or newer, in any terminal:</p>
+              <ol class="g-steps">
+                <li><code>npx afterscroll ~/Downloads/instagram-me-2026-12-20.zip</code> prints your highlights and saves <code>afterscroll-wrapped-2026.html</code>. Open it and press Play.</li>
+                <li>Split export? Pass every part: <code>npx afterscroll part1.zip part2.zip</code>. An unzipped folder works too.</li>
+                <li>Add <code>--year 2025</code> for another year, <code>--tz Asia/Kolkata</code> for your time zone, <code>--private</code> to turn friends’ names into initials before you share, or <code>--json</code> for everything as data.</li>
+              </ol>
+              <p>Agents that can run commands (Codex, Cursor, Claude Code and others) can also download the whole engine as one file: <a href="/agent/afterscroll.mjs"><code>afterscroll.fyi/agent/afterscroll.mjs</code></a>.</p>
+            </section>
+
+            <section id="library" aria-labelledby="libH">
+              <h2 id="libH">Library: parse Instagram data exports in Node</h2>
+              <p>The same package is a parser, with TypeScript types. It reads JSON and HTML exports, zips (lazily, so multi-gigabyte ones are fine), split zips and folders, fixes Instagram’s garbled emoji encoding, and makes no network requests.</p>
+              <div class="g-callout" role="note" aria-labelledby="libCodeH">
+                <h3 id="libCodeH">Example</h3>
+                <p><code>import { wrapped, readExport, yearsIn, summarize } from 'afterscroll';</code></p>
+                <p><code>const w = await wrapped(['export.zip'], { tz: 'Asia/Kolkata' });</code></p>
+                <p><code>w.highlights</code> (type, texting age, top chat, emoji, busiest hour), <code>w.summary</code> (every number the cards use), <code>w.link</code> and <code>w.page</code>.</p>
+              </div>
+              <p><code>readExport()</code> gives you every record before counting, and <code>yearsIn()</code> and <code>summarize()</code> let you build your own views. The <a href="https://github.com/salmanfaraj06/afterscroll#as-a-library" target="_blank" rel="noopener">README<span class="sr"> (opens in a new tab)</span></a> has the details.</p>
+            </section>
+
+            <section id="links" aria-labelledby="linksH">
+              <h2 id="linksH">Wrapped links: how a Wrapped travels without a server</h2>
+              <p>Every tool here can give you a link that plays your real cards. Your year’s summary is compressed into the part of the address after <code>#w=</code>, which browsers never send to a server, and the site removes it from the address before analytics loads. Links are about 4,000 characters, so AI chats sometimes cut them short: that’s why the tools save a page with a Play button instead.</p>
+              <p>Anyone with the link sees that Wrapped, so use the private option before you share it. When someone opens your link, their last card says <b>Make yours</b>.</p>
+            </section>
+
+            <section id="new" aria-labelledby="newH">
+              <h2 id="newH">What’s new</h2>
+              <ul>
+                <li><b>1.2.1:</b> reads Indian chat properly. Hinglish, Tanglish and romanised Kannada and Marathi filler no longer wins “most-typed word”, and texting age knows good-morning-ji culture and Delhi, Mumbai, Bengaluru and Chennai slang, in Roman and native scripts.</li>
+                <li><b>1.2.0:</b> the MCP server, the Claude Code plugin, the library, and “Make yours” at the end of shared Wrappeds.</li>
+                <li><b>1.1.0:</b> tools save a page to open, because AI chats can cut long links short.</li>
+                <li><b>1.0.0:</b> <code>npx afterscroll</code> and Wrapped links.</li>
+              </ul>
+              <p>Every release is on <a href="https://github.com/salmanfaraj06/afterscroll/releases" target="_blank" rel="noopener">GitHub<span class="sr"> (opens in a new tab)</span></a>.</p>
+            </section>
+
+            <section class="g-end" aria-labelledby="endH">
+              <h2 id="endH">Rather not use an AI?</h2>
+              <p>The website does the same thing in your browser tab, with nothing to install.</p>
+              <div class="g-end-act">
+                <a class="l-btn big" href="/#start">Drop your zip on Afterscroll <span aria-hidden="true">→</span></a>
+                <a class="l-btn big ghost" href="/?demo">Watch a demo year</a>
+              </div>
+            </section>
+          </article>
+        </div>
+      </main>
+
+      <footer class="g-foot">
+        <a class="wordmark sm" href="/" aria-label="Afterscroll home"><svg class="as-mark" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="104" cy="92" r="56" fill="none" stroke="currentColor" stroke-width="30"/><g transform="translate(76 140.5) rotate(0)"><g stroke="var(--mark-gap, #f3efe6)" stroke-width="20" stroke-linejoin="round"><path d="M-5.35 -4.91L-25.83 24.21L-17.81 22.81L-16.41 30.83L4.07 1.71Z M-4.07 1.71L16.41 30.83L17.81 22.81L25.83 24.21L5.35 -4.91Z" fill="var(--mark-gap, #f3efe6)"/><path d="M0 -6.4C-10.24 -31.36 -36.48 -28.8 -35.2 -1.92C-34.24 19.84 -12.16 16.64 0 6.4Z M0 -6.4C10.24 -31.36 36.48 -28.8 35.2 -1.92C34.24 19.84 12.16 16.64 0 6.4Z" fill="var(--mark-gap, #f3efe6)"/><rect x="-9.28" y="-11.52" width="18.56" height="23.04" rx="5.44" fill="var(--mark-gap, #f3efe6)"/></g><path d="M-5.35 -4.91L-25.83 24.21L-17.81 22.81L-16.41 30.83L4.07 1.71Z M-4.07 1.71L16.41 30.83L17.81 22.81L25.83 24.21L5.35 -4.91Z" fill="var(--mark-bow, currentColor)"/><path d="M0 -6.4C-10.24 -31.36 -36.48 -28.8 -35.2 -1.92C-34.24 19.84 -12.16 16.64 0 6.4Z M0 -6.4C10.24 -31.36 36.48 -28.8 35.2 -1.92C34.24 19.84 12.16 16.64 0 6.4Z" fill="var(--mark-bow, currentColor)"/><path d="M-13.44 -4.48C-17.92 -16 -27.52 -14.72 -26.88 -2.56C-26.24 6.4 -18.56 5.76 -13.44 -4.48Z M13.44 -4.48C17.92 -16 27.52 -14.72 26.88 -2.56C26.24 6.4 18.56 5.76 13.44 -4.48Z" fill="var(--mark-gap, #f3efe6)"/><rect x="-9.28" y="-11.52" width="18.56" height="23.04" rx="5.44" fill="var(--mark-bow, currentColor)"/></g></svg>Afterscroll</a>
+        <p>Independent and open source. Not affiliated with Instagram or Meta. <a href="https://github.com/salmanfaraj06/afterscroll" target="_blank" rel="noopener">Read the code<span class="sr"> (opens in a new tab)</span></a>.</p>
+        <p class="g-agents">For AI agents: <a href="/llms.txt">llms.txt</a> · <a href="/SKILL.md">SKILL.md</a></p>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/guide.js"></script>
+  </body>
+</html>

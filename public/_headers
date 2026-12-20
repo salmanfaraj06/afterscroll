@@ -10,6 +10,9 @@
 /
   Link: </index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain", </.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/json"
 
+/ai/
+  Link: </llms.txt>; rel="describedby"; type="text/plain"
+
 /instagram-data-export/
   Link: </instagram-data-export.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"
 
