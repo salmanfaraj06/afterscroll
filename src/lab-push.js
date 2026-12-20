@@ -28,7 +28,7 @@ async function status() {
     `Opened as: <b>${standalone ? 'installed app' : 'browser tab'}</b>`,
     `Notifications: <b>${'Notification' in window ? Notification.permission : 'not supported here'}</b>`,
     `Push: <b>${!('PushManager' in window) ? 'not supported here' : sub ? 'subscribed' : 'not subscribed'}</b>`,
-    `Push key: <b>${KEY ? 'set' : 'missing: run npm run push:keys, then restart the dev server'}</b>`,
+    `Push key: <b>${KEY ? 'set' : 'missing: run npm run push:keys, then rebuild'}</b>`,
   ].map((s) => `<li>${s}</li>`).join('');
   if (sub) showSub(sub);
 }

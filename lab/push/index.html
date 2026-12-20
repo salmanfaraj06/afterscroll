@@ -10,7 +10,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="manifest" href="/lab/push/app.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body class="guide-body">
@@ -37,7 +37,7 @@
 
           <section aria-labelledby="inH">
             <h2 id="inH">1. Install it as an app</h2>
-            <p>Chrome and Edge show an install button here when the site can be installed. In Safari on iPhone, use Share → Add to Home Screen: on iPhone, notifications only work from the installed app.</p>
+            <p>Chrome and Edge show an install button here when the site can be installed. On iPhone, notifications only work from an app on the Home Screen: open this page in Safari, tap Share → Add to Home Screen, then open <b>Afterscroll Lab</b> from the Home Screen. It opens straight on this page (the normal Afterscroll app always opens on the home page).</p>
             <p><button class="l-btn" id="install" hidden>Install Afterscroll</button> <span id="installNote"></span></p>
           </section>
 
@@ -54,7 +54,7 @@
             <div class="g-callout" role="note" aria-labelledby="sH" id="subBox" hidden>
               <h3 id="sH">Then run, in the afterscroll folder</h3>
               <p><code>npm run push:send -- 'title' 'body' '/url'</code></p>
-              <p>The dev server saves the subscription to <code>.push/subscription.json</code> when you subscribe or reload this page, and the script reads it from there. Lock your screen or switch apps first to see it arrive like a real notification.</p>
+              <p>The dev server saves the subscription to <code>.push/subscription.json</code> when you subscribe or reload this page, and the script reads it from there. On the live site or a phone, tap Copy subscription: with the same Apple ID, the Mac’s clipboard gets it, and the script reads the clipboard. Lock your screen or switch apps first to see it arrive like a real notification.</p>
               <p><button class="l-btn ghost" id="copy">Copy subscription</button></p>
               <pre id="subJson"></pre>
             </div>

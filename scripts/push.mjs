@@ -1,5 +1,5 @@
 // Web Push test tool, for the /lab/push/ page. Runs on your own machine: there is no Afterscroll push server.
-//   npm run push:keys                            make a VAPID key pair (.push/keys.json) and put the public key in .env.local
+//   npm run push:keys                            make a VAPID key pair (.push/keys.json) and put the public key in .env (it is public, so .env is committed)
 //   npm run push:send -- [title] [body] [url]    send a push to the subscription on the clipboard or in .push/subscription.json
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,9 +13,9 @@ if (cmd === 'keys') {
   if (existsSync(KEYS)) console.log(`${KEYS} already exists; keeping it (delete it to make new keys, then subscribe again).`);
   else writeFileSync(KEYS, JSON.stringify(webpush.generateVAPIDKeys(), null, 2));
   const { publicKey } = JSON.parse(readFileSync(KEYS, 'utf8'));
-  const env = existsSync('.env.local') ? readFileSync('.env.local', 'utf8').replace(/^VITE_VAPID_PUBLIC_KEY=.*\n?/m, '') : '';
-  writeFileSync('.env.local', `${env}VITE_VAPID_PUBLIC_KEY=${publicKey}\n`);
-  console.log('Public key written to .env.local. Restart the dev server, then open /lab/push/ and subscribe.');
+  const env = existsSync('.env') ? readFileSync('.env', 'utf8').replace(/^VITE_VAPID_PUBLIC_KEY=.*\n?/m, '') : '';
+  writeFileSync('.env', `${env}VITE_VAPID_PUBLIC_KEY=${publicKey}\n`);
+  console.log('Public key written to .env (commit it so the live site gets it; the private key stays in .push/). Restart the dev server, then open /lab/push/ and subscribe.');
 } else if (cmd === 'send') {
   if (!existsSync(KEYS)) { console.error('No keys yet: run npm run push:keys first.'); process.exit(1); }
   const { publicKey, privateKey } = JSON.parse(readFileSync(KEYS, 'utf8'));
@@ -24,7 +24,7 @@ if (cmd === 'keys') {
   if (!text.includes('"endpoint"')) { console.error('No subscription found: click Subscribe (or Copy subscription) on /lab/push/, or save it to .push/subscription.json.'); process.exit(1); }
   const sub = JSON.parse(text);
   mkdirSync(DIR, { recursive: true }); writeFileSync(SUB, JSON.stringify(sub, null, 2));
-  const [title = 'Your Instagram year is waiting', body = 'This push came from your own terminal, through the browser’s push service.', url = '/'] = args;
+  const [title = 'Your Instagram year is waiting', body = 'This push came from your own terminal, through the browser’s push service.', url = '/lab/push/'] = args;
   webpush.setVapidDetails('https://afterscroll.fyi', publicKey, privateKey);
   try {
     const r = await webpush.sendNotification(sub, JSON.stringify({ title, body, url }), { TTL: 600 });
