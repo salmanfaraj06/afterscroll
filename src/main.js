@@ -16,6 +16,12 @@ import { getAppStrip } from './getapp.js';
 import { notifyCard } from './notify.js';
 
 registerPWA();
+// Load the zip reader and the card-image saver as soon as the page is idle, not when a file is picked,
+// so everything after the first load works with the internet off (airplane mode included).
+addEventListener('load', () => {
+  const warm = () => { import('@zip.js/zip.js').catch(() => {}); import('html-to-image').catch(() => {}); };
+  'requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 3000 }) : setTimeout(warm, 1500);
+});
 
 const $ = (id) => document.getElementById(id);
 const screens = { landing: $('landing'), work: $('work'), ready: $('ready'), player: $('player') };
