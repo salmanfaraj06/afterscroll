@@ -1,0 +1,26 @@
+name: Bug report
+description: Something looks wrong or doesn't work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Don't attach your Instagram export or screenshots that show other people's names.** Describe the problem instead."
+  - type: textarea
+    attributes:
+      label: What happened
+      description: Which card or screen, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+  - type: input
+    attributes:
+      label: Device and browser
+      placeholder: e.g. iPhone 13, Safari 18
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Export format
+      options: [JSON, HTML, Not sure]

@@ -1,0 +1,14 @@
+name: Card or feature idea
+description: Suggest a new card, stat or feature
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: The idea
+      description: What would it show, and why would people want to share it?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Where the data comes from
+      description: Which file in the Instagram export, if you know.
