@@ -38,7 +38,7 @@ const ERRORS = {
   zip_part: "One of the zip parts couldn’t be opened, and the others don’t have your activity in them. That part may still be downloading or got cut short: download it again, then select all the parts together.",
   media_only: "That part only has your <b>photos and videos</b>. Instagram split your export into several zips, and your messages and activity are in another one. Select <b>all the parts together</b> (or just the first one).",
   crash: 'Something went wrong while reading it. Try again, or download the export again.',
-  link: "That Wrapped link didn’t open. It may have been cut short when it was copied: ask for it again, or drop your export here instead.",
+  link: "That Wrapped link didn’t open. It looks cut short or changed when it was copied: get it again, or drop your export here instead.",
   killed: "The page reloaded before your export finished reading. That usually means the browser ran out of memory: close other tabs and apps, then try again. Very large exports are easier on a computer.",
 };
 // detail: a short, data-free label (an error name or a count), to tell failures apart in analytics
@@ -430,7 +430,13 @@ async function openLink(s) {
   try {
     const { decode } = await import('./wrapped-link.js');
     D = derive(await decode(s));
-  } catch (e) { console.error(e); return fail('link'); }
+  } catch (e) {
+    console.error(e);
+    fail('link');
+    // the usual cause: an AI retyped the link and cut it short (real links run to a few thousand characters)
+    if (s.length < 1500) $('err').innerHTML += ` This one is only ${fmt(s.length)} characters long; a full link is usually about 4,000. If an AI gave it to you, ask it for the <b>afterscroll-wrapped</b> page file instead.`;
+    return;
+  }
   track('link_opened');
   ready([D.year]);
 }

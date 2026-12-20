@@ -1,7 +1,7 @@
 // Afterscroll engine for AI agents and the command line.
 //
 //   node afterscroll.mjs <export.zip | folder> [more zip parts…] [--year 2025] [--tz Europe/London]
-//                        [--private] [--json] [--base https://afterscroll.fyi/]
+//                        [--private] [--json] [--out file.html] [--base https://afterscroll.fyi/]
 //
 // Reads an Instagram data export on this machine with the same code as https://afterscroll.fyi/,
 // prints the year's headline stats, and a Wrapped link. The data in the link sits after "#",
@@ -11,9 +11,9 @@
 //
 // Built into one file by scripts/engine.mjs; needs Node 20 or newer and nothing else.
 
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { openAsBlob } from 'node:fs';
-import { join, relative, basename } from 'node:path';
+import { join, relative, basename, resolve } from 'node:path';
 import { DOMParser } from 'linkedom';
 import { configure } from '@zip.js/zip.js';
 import { zipSource, makeSource } from '../src/ingest/source.js';
@@ -32,6 +32,7 @@ Usage: node afterscroll.mjs <export.zip | unzipped folder> [more zip parts…] [
   --tz Area/City    time zone for hours and days (default: this machine's)
   --private         friends' names as initials; no quoted messages, searches or places
   --json            print the whole summary as JSON instead of the overview
+  --out FILE        where to save the Wrapped page (default ./afterscroll-wrapped-<year>.html)
   --base URL        where the link points (default https://afterscroll.fyi/)
 
 Get the export: Instagram → Settings and activity → Accounts Centre → Your information and
@@ -39,7 +40,7 @@ permissions → Export your information → Create export → Export to device. 
 Guide: https://afterscroll.fyi/instagram-data-export/`;
 
 function args(argv) {
-  const o = { inputs: [], year: null, tz: null, private: false, json: false, base: 'https://afterscroll.fyi/' };
+  const o = { inputs: [], year: null, tz: null, private: false, json: false, out: null, base: 'https://afterscroll.fyi/' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') o.help = true;
@@ -48,6 +49,7 @@ function args(argv) {
     else if (a === '--year') o.year = +argv[++i];
     else if (a === '--tz') o.tz = argv[++i];
     else if (a === '--base') o.base = argv[++i];
+    else if (a === '--out') o.out = argv[++i];
     else if (a.startsWith('--')) throw new Error(`Unknown option ${a}`);
     else o.inputs.push(a);
   }
@@ -77,6 +79,15 @@ async function sourceOf(inputs) {
   }));
   return zipSource(files);
 }
+
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const page = (link, year) => `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your ${year} Instagram Wrapped · Afterscroll</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3efe6;color:#141414;font:17px/1.5 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box}h1{font-size:clamp(28px,7vw,44px);line-height:1.05;margin:0 0 12px}p{max-width:30em;margin:0 auto 22px;color:#444}a{display:inline-block;background:#141414;color:#fff;padding:15px 26px;border-radius:999px;text-decoration:none;font-weight:600}small{display:block;margin-top:22px;color:#777;font-size:13px}</style></head>
+<body><main><h1>Your ${year} Instagram Wrapped</h1><p>Made from your own Instagram export with Afterscroll. Your year travels in the part of the link after #, which browsers never send to a server.</p>
+<a href="${esc(link)}">Play my Wrapped &rarr;</a><small>afterscroll.fyi &middot; anyone with this file can see this Wrapped</small></main></body></html>
+`;
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 
@@ -117,7 +128,12 @@ async function main() {
   const link = await linkFor(summary, { base: o.base, private: o.private });
   console.log(overview(D, storyFor(D).length));
   if (ys.length > 1) console.log(`\nOther years in this export: ${ys.map((y) => y.year).filter((y) => y !== year).join(', ')} (use --year)`);
-  console.log(`\nOpen your Wrapped (${Math.round(link.length / 1024)} KB link; the data after # stays in your browser and never reaches Afterscroll's server${o.private ? '' : '. Anyone you send this link to sees your Wrapped: use --private to hide friends\' names'}):\n${link}`);
+  // The link is about 4 KB of compressed data, and one missing character breaks it. An AI that retypes
+  // it into a chat tends to cut it short, so it also goes into a small page, written here, with a button.
+  const file = resolve(o.out || `afterscroll-wrapped-${year}.html`);
+  await writeFile(file, page(link, year));
+  console.log(`\nYour Wrapped is saved as a page: ${file}\nOpen it and press play. Give this file to the person as it is.`);
+  console.log(`\nOr open this link. It is ${link.length.toLocaleString('en-US')} characters long and must be copied whole, never retyped: one missing character breaks it. The data after # stays in the browser and never reaches Afterscroll's server${o.private ? '' : '. Anyone given the link sees this Wrapped: --private hides friends\' names'}.\n${link}`);
 }
 
 main().catch((e) => {

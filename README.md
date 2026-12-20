@@ -93,6 +93,7 @@ The same commands work with the downloaded file as `node afterscroll.mjs …`. R
 It needs Node 20 or newer, and runs wherever an agent can run commands: Claude Code, Codex, Cursor or a code sandbox.
 
 - **The numbers match the site.** It runs the real extractor and type engine, so an AI doesn't invent its own stats.
+- **It saves a page to open.** `afterscroll-wrapped-<year>.html` has a Play button with the link inside, so an AI can hand over a file instead of retyping a 4,000-character link (they cut it short). `--out` picks the file name.
 - **The link plays the real cards.** The year's summary is compressed into the part of the address after `#w=`. Browsers never send that part to a server, and [`public/w.js`](public/w.js) takes it off the address before analytics loads, so it never reaches Afterscroll or Google Analytics. Links are about 4 KB. Photos don't fit in a link, so link cards have none.
 - **Anyone with the link sees that Wrapped.** `--private` swaps friends' names for initials and leaves out the quoted first message, searches, places and bio.
 

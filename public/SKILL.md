@@ -67,7 +67,11 @@ Use this only when the person chooses to share the zip with you and you can run 
    ```
 
    Options: `--year 2025` for another year, `--tz Europe/London` for their time zone (default: the machine's, which in a sandbox is often UTC, so ask them), `--private` to turn friends' names into initials and leave out quoted messages, searches and places, `--json` for every number.
-3. It prints the headline stats and a link like `https://afterscroll.fyi/#w=1.…`. Give them the link: it plays their real story cards. The data sits after `#`, which browsers never send to a server, and the page removes it from the address before analytics loads. Photos don't fit in a link, so the cards from a link have none; for photos, use the website with the zip.
+3. It prints the headline stats, saves a page called `afterscroll-wrapped-<year>.html`, and prints a link like `https://afterscroll.fyi/#w=1.…`. Both play their real story cards.
+   - **Give them the page file** (attach it, or tell them where it was saved). It has a "Play my Wrapped" button with the link inside, so nothing has to be copied.
+   - **Never retype the link.** It is about 4,000 characters of compressed data, and one missing or changed character breaks it. Only pass it on if you can copy the exact line from the output, and check it is as long as the output says.
+
+    The data sits after `#`, which browsers never send to a server, and the page removes it from the address before analytics loads. Photos don't fit in a link, so the cards from a link have none; for photos, use the website with the zip.
 4. Tell them that anyone they forward the link to can see that Wrapped, and offer `--private` before they share it.
 
 If you can't run Node, send them to the website (step 4). Don't work the stats out by hand: they won't match the cards.
