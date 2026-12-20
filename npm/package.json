@@ -1,0 +1,16 @@
+{
+  "name": "afterscroll",
+  "version": "1.0.0",
+  "description": "Instagram Wrapped from your own data export, made on your machine or by your own AI. Prints your year's stats and a link that plays the story cards; nothing reaches a server.",
+  "type": "module",
+  "bin": { "afterscroll": "afterscroll.mjs" },
+  "main": "afterscroll.mjs",
+  "files": ["afterscroll.mjs", "README.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "keywords": ["instagram", "instagram-wrapped", "wrapped", "year-in-review", "data-export", "privacy", "ai-agents", "cli"],
+  "homepage": "https://afterscroll.fyi",
+  "repository": { "type": "git", "url": "git+https://github.com/salmanfaraj06/afterscroll.git", "directory": "npm" },
+  "bugs": "https://github.com/salmanfaraj06/afterscroll/issues",
+  "author": "Salman Faraj (https://github.com/salmanfaraj06)",
+  "license": "MIT"
+}
