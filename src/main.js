@@ -3,7 +3,7 @@
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/instrument-sans/index.css';
 import './style.css';
-import { zipSource, fileSource, readDroppedEntries, makeSource } from './ingest/source.js';
+import { zipSource, fileSource, readDroppedEntries, makeSource, isZip } from './ingest/source.js';
 import { load, years as yearsOf, defaultYear, summarize, attachMedia } from './ingest/extract.js';
 import { derive, storyFor, fmt, esc } from './slides.js';
 import { play } from './player.js';
@@ -35,10 +35,16 @@ const ERRORS = {
   unknown: "That doesn’t look like an Instagram export. Look for a zip named like <b>instagram-yourname-2026-…</b>.",
   thin: "There isn’t enough activity in this export to tell a story. An export with the date range set to <b>All time</b> works best.",
   zip: "That zip couldn’t be opened. It may still be downloading, or it got cut short: try downloading it again.",
+  zip_part: "One of the zip parts couldn’t be opened, and the others don’t have your activity in them. That part may still be downloading or got cut short: download it again, then select all the parts together.",
+  media_only: "That part only has your <b>photos and videos</b>. Instagram split your export into several zips, and your messages and activity are in another one. Select <b>all the parts together</b> (or just the first one).",
   crash: 'Something went wrong while reading it. Try again, or download the export again.',
+  link: "That Wrapped link didn’t open. It may have been cut short when it was copied: ask for it again, or drop your export here instead.",
+  killed: "The page reloaded before your export finished reading. That usually means the browser ran out of memory: close other tabs and apps, then try again. Very large exports are easier on a computer.",
 };
-function fail(code) {
-  track('report_failed', { reason: ERRORS[code] ? code : 'crash' });
+// detail: a short, data-free label (an error name or a count), to tell failures apart in analytics
+function fail(code, detail = '') {
+  reading(false);
+  track('report_failed', { reason: ERRORS[code] ? code : 'crash', ...(detail ? { detail: String(detail).replace(/[^\w ]/g, '').slice(0, 40) } : {}) });
   show('landing');
   const e = $('err');
   e.innerHTML = ERRORS[code] || ERRORS.crash;
@@ -103,19 +109,28 @@ function progressUI() {
   };
 }
 
+let busy = false;
 async function open({ files, items, source }) {
+  if (busy) return; // a second drop while one export is still being read
+  busy = true;
+  try { await read({ files, items, source }); } finally { busy = false; }
+}
+async function read({ files, items, source }) {
   cleanup();
   $('err').hidden = true;
   show('work');
   const step = progressUI();
-  const zips = (files || []).filter((f) => /\.zip$/i.test(f.name) || /zip/.test(f.type));
-  if (!(import.meta.env.DEV && source)) track('export_submitted', { source_type: zips.length ? 'zip' : 'folder' });
+  const flags = await Promise.all((files || []).map(isZip));
+  const zips = (files || []).filter((_, k) => flags[k]);
+  if (!(import.meta.env.DEV && source)) track('export_submitted', { source_type: zips.length ? 'zip' : 'folder', ...(zips.length > 1 ? { parts: zips.length } : {}) });
+  reading(true);
+  let src = null;
   try {
     step('open');
-    let src;
     if (source) src = source;
     else if (zips.length) {
-      try { src = await zipSource(zips); } catch (e) { console.error(e); return fail('zip'); }
+      try { src = await zipSource(zips); } catch (e) { console.error(e); return fail('zip', e?.message || e?.name); }
+      if (src.skipped?.length) track('zip_part_skipped', { parts: zips.length, skipped: src.skipped.length });
     } else {
       src = fileSource(items || files.map((file) => ({ path: file.name, file })));
     }
@@ -127,16 +142,37 @@ async function open({ files, items, source }) {
     step('count');
     await new Promise((r) => setTimeout(r, 30));
     const ys = yearsOf(raw, tz).filter((y) => y.n >= 20);
-    if (!ys.length) return fail('thin');
+    if (!ys.length) return fail(raw.format === 'html' ? 'html' : 'thin'); // an HTML export in a language whose dates this can't read
     await pickYear(defaultYear(raw, tz));
     step('photos', '', 1);
+    reading(false);
     ready(ys.map((y) => y.year));
-    track('report_ready');
+    track('report_ready', { export_format: raw.format || 'json' });
   } catch (e) {
     console.error(e);
-    fail(e.code || 'crash');
+    // one zip part was skipped and what's left isn't enough: say the part is the problem
+    if (src?.skipped?.length && (e.code === 'empty' || e.code === 'media_only' || e.code === 'unknown')) return fail('zip_part');
+    fail(e.code || 'crash', e.code ? '' : e?.name);
   }
 }
+
+// While an export is being read, a note sits in sessionStorage. If the tab dies mid-read (a phone out of
+// memory reloads the page), the note is still there on the next load: say what happened instead of nothing.
+const READING = 'afterscroll.reading';
+function reading(on) { try { on ? sessionStorage.setItem(READING, '1') : sessionStorage.removeItem(READING); } catch { /* storage off */ } }
+try {
+  if (sessionStorage.getItem(READING)) { reading(false); fail('killed'); }
+} catch { /* storage off */ }
+// leaving or reloading on purpose fires pagehide; a browser killing the tab doesn't
+addEventListener('pagehide', () => reading(false));
+// The same for a video (reel.js keeps its own note, and reads it when the video maker opens again): the tab
+// reloaded on its own and the export is gone from memory, so say why the page is back at the start.
+try {
+  if (!$('err').hidden) { /* already showing why */ } else if (sessionStorage.getItem('afterscroll.reel')) {
+    $('err').innerHTML = 'Your video stopped partway, most likely because the phone ran out of memory. Open your export again, and pick <b>fewer cards</b> for the video.';
+    $('err').hidden = false;
+  }
+} catch { /* storage off */ }
 
 async function pickYear(year) {
   revokeMedia?.();
@@ -152,6 +188,7 @@ function ready(years = []) {
   const cards = storyFor(D).length;
   $('readyWho').innerHTML = `${D.profile.avatar ? `<img class="ready-av" src="${esc(D.profile.avatar)}" alt="">` : ''}<span>@${esc(D.profile.username || 'you')}</span>`;
   $('readyH').innerHTML = `Hey ${esc(first)}.`;
+  $('readyNote').hidden = raw?.format !== 'html';
   $('readyP').textContent = `${D.year} is ready: ${cards} cards, built from ${fmt(D.totals.likes + D.totals.dmTotal + D.totals.saved + D.totals.stories)} moments in your export. Tap through it like a story; hold to pause.`;
   $('years').innerHTML = years.length > 1 ? years.map((y) => `<button type="button" data-y="${y}" aria-pressed="${y === D.year}">${y}</button>`).join('') : '';
   $('years').querySelectorAll('button').forEach((b) => (b.onclick = async () => {
@@ -381,9 +418,22 @@ if (QUOTES.length) {
 // deep links for trying things out: ?demo, ?demo&card=<card id>
 // (not ?s=: GA4 reads s as a site search; old ?s= links still work)
 const q = new URLSearchParams(location.search);
-if (q.has('demo')) startDemo(q.get('card') ?? q.get('s'));
+if (window.__afterscrollLink) openLink(window.__afterscrollLink);
+else if (q.has('demo')) startDemo(q.get('card') ?? q.get('s'));
 else if (import.meta.env.DEV && q.has('persona')) openPersona(q.get('persona'));
 else show('landing');
+
+// a Wrapped link (#w=…, see src/wrapped-link.js): a summary made on the person's machine or by their AI.
+// public/w.js already took it off the address; it's decoded here and nothing from it is sent anywhere.
+async function openLink(s) {
+  delete window.__afterscrollLink;
+  try {
+    const { decode } = await import('./wrapped-link.js');
+    D = derive(await decode(s));
+  } catch (e) { console.error(e); return fail('link'); }
+  track('link_opened');
+  ready([D.year]);
+}
 
 // dev only: open one of the fake extremes from src/dev/personas.js (?persona=long-names)
 async function openPersona(id) {

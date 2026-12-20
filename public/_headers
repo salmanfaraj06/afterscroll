@@ -7,5 +7,26 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+/
+  Link: </index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain", </.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/json"
+
+/instagram-data-export/
+  Link: </instagram-data-export.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"
+
+/agent/*
+  Content-Type: text/javascript; charset=utf-8
+  Access-Control-Allow-Origin: *
+
 /llms.txt
   Content-Type: text/plain; charset=utf-8
+
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/.well-known/ai-catalog.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *

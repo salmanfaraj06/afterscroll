@@ -1,0 +1,16 @@
+{
+  "name": "Afterscroll",
+  "description": "A free Instagram Wrapped: turns a person's own Instagram data export into a year-in-review story, entirely in their browser. No sign-in, no upload, no AI.",
+  "url": "https://afterscroll.fyi/",
+  "updated": "2026-12-20",
+  "resources": [
+    { "type": "llms-txt", "url": "https://afterscroll.fyi/llms.txt", "description": "Overview, key facts and links" },
+    { "type": "llms-full-txt", "url": "https://afterscroll.fyi/llms-full.txt", "description": "The whole site as one plain-text file" },
+    { "type": "agent-skill", "url": "https://afterscroll.fyi/SKILL.md", "description": "Step-by-step instructions for an agent helping a person see their Instagram Wrapped" },
+    { "type": "agent-tool", "url": "https://afterscroll.fyi/agent/afterscroll.mjs", "description": "Node.js engine: reads an Instagram export on the machine it runs on and prints the stats plus a Wrapped link whose data never reaches a server" },
+    { "type": "markdown", "url": "https://afterscroll.fyi/index.md", "description": "Home page as Markdown" },
+    { "type": "markdown", "url": "https://afterscroll.fyi/instagram-data-export.md", "description": "Instagram data export guide as Markdown" },
+    { "type": "sitemap", "url": "https://afterscroll.fyi/sitemap.xml" },
+    { "type": "source-code", "url": "https://github.com/salmanfaraj06/afterscroll", "description": "MIT-licensed source" }
+  ]
+}

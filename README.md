@@ -1,12 +1,14 @@
 # Afterscroll
 
-**Try it: [afterscroll.pages.dev](https://afterscroll.pages.dev)**
+**Try it: [afterscroll.fyi](https://afterscroll.fyi)**
 
 <a href="https://www.producthunt.com/products/afterscroll?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-afterscroll" target="_blank" rel="noopener noreferrer"><img alt="Afterscroll - Your Instagram Wrapped, built from your own data export | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1355100&amp;theme=light&amp;t=1796955410315"></a>
 
 **A free, private Instagram Wrapped: your Instagram year in review, rebuilt from your own data.** Instagram has no built-in Wrapped that counts your own activity for the year, so Afterscroll makes one from the data export Instagram lets every user download. Drop the export Instagram gives you and get a tap-through story: the hour you couldn't put the phone down, your number one chat, the emoji you sent most, the word you typed most, what the ad system thinks you are, and a poster to share.
 
 Everything runs in your browser. The zip is never uploaded, there is no server, no account and no AI. Google Analytics counts page visits and a few product actions (export submitted, report viewed, card downloaded/shared, and the steps of making a video: opened, started, paused, cancelled, finished, saved, failed, with the card IDs picked, how long it took and how far it got); it receives no filenames, account details, message content, or report data. Fonts are bundled with the page.
+
+Rather have your own AI make it? Claude, ChatGPT or any agent that can run Node can run the [Afterscroll engine](#use-it-from-an-ai-agent) on your export and hand back a link that plays your Wrapped. Your data goes only to the AI you chose, never to Afterscroll.
 
 If you like it, **[star the repo](https://github.com/salmanfaraj06/afterscroll)** so other people can find it.
 
@@ -52,14 +54,16 @@ The story has up to 23 cards in five chapters. Each card shows only when your ex
 - **Save or share any card.** Each card saves as a 1080×1920 image sized for an Instagram story. On phones it opens the share sheet.
 - **Save a video.** The last card's Save video button makes a 1080×1920 MP4 of the cards you pick (at least 5; about 30 s by default), with the poster and a "make yours" ending. It is made on your device, one frame at a time, so it takes a minute or more; it has no sound, so you can add a song in Instagram. Browsers without H.264 video encoding get a hint instead.
 - **Hide friends' names.** The eye button next to Save swaps chat names for initials (Maya becomes "M."), on screen and in the saved image.
-- **Clear errors.** An HTML-format export, a broken zip, a file that isn't an Instagram export, or too little activity each get a message saying what to do.
+- **HTML or JSON.** Both export formats are read. JSON keeps exact times, so reply speeds come out a little sharper.
+- **Wrapped links.** A link like `afterscroll.fyi/#w=…` plays a year made elsewhere, by the [engine](#use-it-from-an-ai-agent). The data sits after `#`, which browsers never send to a server.
+- **Clear errors.** A broken zip, a cut-off Wrapped link, a broken zip, a file that isn't an Instagram export, or too little activity each get a message saying what to do.
 - **Demo year.** `?demo` plays a fictional year with stock photos, no export needed.
 
 ## Get your export
 
 1. In the Instagram app: your profile → **☰** → **Settings and activity** → **Meta Account** (Accounts Centre on some phones) → **Your information and permissions** → **Export your information** → **Create export**. On a computer, [this page](https://accountscenter.instagram.com/info_and_permissions/dyi/) goes straight there after you log in.
 2. Pick your Instagram profile, then **Export to device**.
-3. Before **Start export**, set **Format → JSON** (it starts on HTML, which Afterscroll can't read), **Date range → Last year** (or Custom from 1 January), and **Media quality → Low**.
+3. Before **Start export**, set **Format → JSON** (it starts on HTML, which also works, with times to the minute), **Date range → Last year** (or Custom from 1 January), and **Media quality → Low**.
 4. When Instagram notifies you, go back to **Export your information** and tap **Download** within 4 days. Drop the zip on the page as it is. Exports split into several zips can be dropped together; an unzipped folder works too.
 
 ## Run it
@@ -67,10 +71,30 @@ The story has up to 23 cards in five chapters. Each card shows only when your ex
 ```bash
 npm install
 npm run dev        # http://localhost:5180
-npm run build      # static site in dist/, host it anywhere
+npm run build      # static site in dist/, plus the agent engine in dist/agent/
+npm run engine     # only the engine: dist/agent/afterscroll.mjs
 ```
 
 `?demo` plays a fictional year without an export; `?demo&card=clock` jumps to one card.
+
+## Use it from an AI agent
+
+Some people are happy to give their export to their own AI but don't want it on anyone else's server. For them, the same code that runs the website ships as one Node.js file with no dependencies: [afterscroll.fyi/agent/afterscroll.mjs](https://afterscroll.fyi/agent/afterscroll.mjs), built from [`engine/cli.js`](engine/cli.js).
+
+```bash
+node afterscroll.mjs instagram-export.zip            # headline stats + a Wrapped link
+node afterscroll.mjs part1.zip part2.zip --year 2025 --tz Asia/Colombo
+node afterscroll.mjs ./unzipped-export --private     # friends' names as initials, no quoted messages
+node afterscroll.mjs instagram-export.zip --json     # every number, for an agent to work with
+```
+
+It needs Node 20 or newer, and runs wherever an agent can run commands: Claude Code, Codex, Cursor or a code sandbox.
+
+- **The numbers match the site.** It runs the real extractor and type engine, so an AI doesn't invent its own stats.
+- **The link plays the real cards.** The year's summary is compressed into the part of the address after `#w=`. Browsers never send that part to a server, and [`public/w.js`](public/w.js) takes it off the address before analytics loads, so it never reaches Afterscroll or Google Analytics. Links are about 4 KB. Photos don't fit in a link, so link cards have none.
+- **Anyone with the link sees that Wrapped.** `--private` swaps friends' names for initials and leaves out the quoted first message, searches, places and bio.
+
+Agents find this through [`SKILL.md`](public/SKILL.md) (step 5), [`llms.txt`](public/llms.txt) and [`/.well-known/ai-catalog.json`](public/.well-known/ai-catalog.json). They're told to offer the website first, and never to send the export to any other service.
 
 ## How it copes with everyone's export being different
 
@@ -107,17 +131,22 @@ The bars are a judgement of "a lot", not statistics about other people, so the c
 |---|---|
 | `src/ingest/source.js` | turns zips (read lazily with zip.js), a folder or dropped files into one list of paths |
 | `src/ingest/extract.js` | finds and parses the files, then summarises one year |
+| `src/ingest/html.js` | reads HTML-format exports into the same records as JSON |
 | `src/ingest/text.js` | text repair, emoji, hashtags, stop words |
 | `src/slides.js` | the cards: what each needs and its markup |
 | `src/player.js` | story player, charts, motion, saving cards as images |
 | `src/reel.js` | the video: card picker, frame-by-frame recorder, MP4 encoding (loaded only when asked for) |
-| `src/main.js` | landing page, reading progress, ready screen |
+| `src/main.js` | landing page, reading progress, ready screen, opening Wrapped links |
+| `src/share.js` | the share sheet, or a download where there isn't one |
+| `src/wrapped-link.js` | packs a year's summary into a `#w=` link and unpacks it |
+| `public/w.js` | takes a `#w=` link off the address before analytics loads |
+| `engine/cli.js` | the Node engine for agents and the command line (`npm run engine` bundles it) |
 | `src/demo.js` | the fictional demo year |
 | `src/credits.js` | author links shown on the page |
 
 ## Privacy
 
-There is no backend. The page reads the files with the File API, keeps the results in memory, and forgets them when the tab closes. Saving a card renders it to a PNG on your device, and saving the video makes the MP4 on your device too. Google Analytics records only coarse actions and the selected card ID; a completed share-sheet action does not tell us whether or where the image was later posted. Don't commit real exports to a fork: `private/` is git-ignored for local testing.
+There is no backend. A Wrapped link carries its data after `#`, which browsers don't send to servers, and the page removes it from the address before analytics loads. The page reads the files with the File API, keeps the results in memory, and forgets them when the tab closes. Saving a card renders it to a PNG on your device, and saving the video makes the MP4 on your device too. Google Analytics records only coarse actions and the selected card ID; a completed share-sheet action does not tell us whether or where the image was later posted. Don't commit real exports to a fork: `private/` is git-ignored for local testing.
 
 ## License
 

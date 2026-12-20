@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 5180",
-    "build": "vite build",
+    "build": "vite build && node scripts/mirrors.mjs && node scripts/engine.mjs",
+    "engine": "node scripts/engine.mjs",
     "preview": "vite preview --port 5181",
     "check": "node scripts/check.mjs",
     "edge": "node scripts/edge.mjs",
     "audit": "node scripts/audit.mjs",
     "population": "node scripts/population.mjs",
-    "deploy": "vite build && npx --yes wrangler pages deploy dist --project-name afterscroll --branch main"
+    "deploy": "npm run build && npx --yes wrangler pages deploy dist --project-name afterscroll --branch main"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
@@ -22,9 +23,10 @@
     "modern-screenshot": "4.7.0"
   },
   "devDependencies": {
+    "linkedom": "^0.18.15",
     "vite": "^6.0.5"
   },
   "license": "MIT",
   "repository": "github:salmanfaraj06/afterscroll",
-  "homepage": "https://afterscroll.pages.dev"
+  "homepage": "https://afterscroll.fyi"
 }
