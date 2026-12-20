@@ -274,8 +274,8 @@ const ICONS = {
   const tip = CREDITS.support?.url;
   $('readyBy').innerHTML = `Afterscroll is free and open source. Like it? <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Star it on GitHub</a>${tip ? ` or <a href="${esc(tip)}" data-support="ready" target="_blank" rel="noopener">buy me a coffee</a>` : ''}.`;
   if (tip) {
-    for (const id of ['supportLink', 'supportFoot']) $(id).href = tip;
-    $('support').hidden = false; $('supportFoot').hidden = false;
+    for (const id of ['supportLink', 'supportFoot', 'coffeeTop', 'coffeeHero']) { $(id).href = tip; $(id).hidden = false; }
+    $('support').hidden = false; $('heroTip').hidden = false;
     document.addEventListener('click', (e) => { const a = e.target.closest('[data-support]'); if (a) track('support_clicked', { from: a.dataset.support }); });
   }
 })();
