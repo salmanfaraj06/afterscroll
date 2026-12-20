@@ -19,7 +19,7 @@ npm run edge             # about 40 fake exports through every card
 npm run audit -- --demo  # every total matches its breakdown
 ```
 
-- Keep everything in the browser. No servers, no uploads, no new trackers.
+- Keep everything on the person's device: in the browser, or in the agent engine on their own machine or their AI's sandbox. No servers, no uploads, no new trackers, and nothing from a `#w=` link may reach analytics.
 - **Never commit a real Instagram export**, yours or anyone's. Put test exports in `private/`, which git ignores.
 - New cards should cope with missing files and tiny or huge numbers. Add a persona to `src/dev/personas.js` if `npm run edge` doesn't already cover your case.
 - Check new cards on a small phone (320 × 568) for text that overflows.

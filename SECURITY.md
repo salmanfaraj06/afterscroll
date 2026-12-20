@@ -1,10 +1,10 @@
 # Security policy
 
-Afterscroll runs entirely in your browser. Your export is read with the File API, kept in memory and never uploaded, so the main risks are a file that makes the page misbehave, or code that sends data somewhere it shouldn't.
+Afterscroll runs entirely in your browser. Your export is read with the File API, kept in memory and never uploaded, so the main risks are a file that makes the page misbehave, or code that sends data somewhere it shouldn't. The same applies to the agent engine (`engine/cli.js`) and to Wrapped links: a `#w=` link must never reach a server or analytics.
 
 ## Supported versions
 
-Only the live site, [afterscroll.pages.dev](https://afterscroll.pages.dev), and the `main` branch get fixes.
+Only the live site, [afterscroll.fyi](https://afterscroll.fyi), its agent engine at [afterscroll.fyi/agent/afterscroll.mjs](https://afterscroll.fyi/agent/afterscroll.mjs), and the `main` branch get fixes.
 
 ## Reporting a vulnerability
 
