@@ -2,7 +2,7 @@
 export const CREDITS = {
   name: 'Salman Faraj',
   repo: 'https://github.com/salmanfaraj06/afterscroll',
-  site: 'https://afterscroll.pages.dev/',
+  site: 'https://afterscroll.fyi/',
   // Afterscroll's own account. Shown first, and in the footer.
   brand: { label: 'Instagram', handle: '@yourigwrapped', url: 'https://www.instagram.com/yourigwrapped/' },
   links: [

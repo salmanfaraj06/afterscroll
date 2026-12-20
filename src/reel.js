@@ -9,6 +9,7 @@ import { play } from './player.js';
 import { track } from './analytics.js';
 import { CREDITS } from './credits.js';
 import { esc } from './slides.js';
+import { canShareFile, shareOrSave } from './share.js';
 
 const W = 1080, H = 1920;          // the video, in pixels: an Instagram story exactly
 const SW = 432, SH = 768;          // the hidden stage, in CSS pixels: 9:16, a large phone's width, exactly 2.5× smaller
@@ -534,34 +535,35 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
     url = URL.createObjectURL(blob);
     const name = `${fileStem}-reel.mp4`;
     const file = new File([blob], name, { type: 'video/mp4' });
-    let canShare = false;
-    try { canShare = !!navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches; } catch { canShare = false; }
+    let canShare = canShareFile(file);
     job.readyAt = performance.now();
     track('reel_ready', { render_s: Math.round(ms / 1000), size_mb: Math.round(blob.size / 1e5) / 10, cards: job.cards, paused_n: job.pauses, can_share: canShare ? 'yes' : 'no' });
     view(`
       <h2 class="reel-h" id="reelTitle">Your video is ready</h2>
       <video class="reel-video" src="${url}" autoplay muted loop playsinline aria-label="Preview of your Afterscroll video"></video>
-      <p class="reel-p small">No sound, so you can add a song in Instagram.</p>
+      <p class="reel-p small reel-saynote" role="status">No sound, so you can add a song in Instagram.</p>
       <div class="reel-btns"><button class="btn" type="button" data-save>${canShare ? 'Share video' : 'Save video'}</button><button class="btn ghost" type="button" data-close>Done</button></div>`);
     const savedWith = (method) => ({ method, cards: job.cards, seconds_to_save: Math.round((performance.now() - job.readyAt) / 1000), save_n: ++job.saves });
     state = 'ready';
     on('[data-close]', leave);
+    const saveBtn = dlg.querySelector('[data-save]'), note = dlg.querySelector('.reel-saynote');
     on('[data-save]', async () => {
-      if (canShare) {
-        try {
-          await navigator.share({ files: [file], title: 'My Afterscroll' });
-          saved = true;
-          track('reel_saved', savedWith('shared'));
-        } catch (err) {
-          if (err?.name === 'AbortError') track('reel_share_dismissed', { cards: job.cards }); // closed the share sheet without choosing
-          else { console.error(err); track('reel_share_failed', { reason: (err?.name || 'error').slice(0, 40), cards: job.cards }); }
-        }
-        return;
-      }
-      const a = document.createElement('a');
-      a.href = url; a.download = name; a.click();
+      const { method, error } = await shareOrSave(file, { title: 'My Afterscroll', share: canShare });
+      if (method === 'dismissed') { track('reel_share_dismissed', { cards: job.cards }); return; } // closed the share sheet without choosing
       saved = true;
-      track('reel_saved', savedWith('saved'));
+      track('reel_saved', savedWith(method));
+      if (method === 'saved_fallback') {
+        // this browser won't share files: it was downloaded instead, and from now on the button just downloads
+        console.error(error);
+        track('reel_share_failed', { reason: (error?.name || 'error').slice(0, 40), cards: job.cards, in_app: inApp ? 'yes' : 'no' });
+        canShare = false;
+        saveBtn.textContent = 'Save again';
+      }
+      if (method !== 'shared') {
+        note.innerHTML = inApp
+          ? `Saved to your downloads. Nothing there? This app’s browser can’t save videos: open <b>${esc(SITE)}</b> in Safari or Chrome (tap <b>•••</b>, then <b>Open in browser</b>).`
+          : 'Saved to your downloads. On a phone, look in Files or your Downloads, then post it from there.';
+      }
     });
     dlg.querySelector('[data-save]')?.focus();
   };
@@ -569,8 +571,10 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
   const picker = () => {
     const ids = pickable(slides);
     const theme = Object.fromEntries(slides.map((s) => [s.id, s.theme]));
-    const picked = new Set((lastPicks || defaultPicks(slides)).filter((id) => ids.includes(id)));
     const min = Math.min(MIN_PICKS, ids.length);
+    // after a video that ran the phone out of memory, start from the shortest one (the viewer can add cards back)
+    const start = (lastPicks || defaultPicks(slides)).filter((id) => ids.includes(id));
+    const picked = new Set(killed && !lastPicks ? start.slice(0, min) : start);
     view(`
       <h2 class="reel-h" id="reelTitle">Pick your cards</h2>
       ${killed ? '<p class="reel-p reel-warn" role="status">Last time the video stopped partway, most likely because the phone ran out of memory. Try fewer cards, and keep this page open and in front until it’s done.</p>' : ''}
@@ -630,6 +634,13 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
     document.addEventListener('visibilitychange', onVisible);
     await keepAwake();
     const t0 = performance.now();
+    let pausedMs = 0; // time spent in the background, left out of the time-left estimate
+    let est = Infinity; // seconds left, only ever counted down so the label doesn't jump back up
+    const left = (f) => {
+      if (f < 0.08 || document.hidden) return '';
+      const s = (est = Math.min(est, ((performance.now() - t0 - pausedMs) * (1 - f)) / f / 1000));
+      return s < 6 ? ' · almost done' : s < 60 ? ` · about ${Math.ceil(s / 5) * 5} s left` : ` · about ${Math.round(s / 60)} min left`;
+    };
     const usual = defaultPicks(slides);
     const planned = Math.round(reelSeconds(picks));
     job = { cards: picks.length, pct: 0, pauses: 0, pausedAt: 0, readyAt: 0, saves: 0 };
@@ -650,7 +661,10 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
         onPause: (paused) => {
           note.textContent = paused ? 'Paused while this page is in the background. Come back to it and it carries on.' : '';
           if (paused) { job.pauses++; job.pausedAt = performance.now(); track('reel_paused', { cards: job.cards, progress_pct: job.pct }); }
-          else track('reel_resumed', { cards: job.cards, progress_pct: job.pct, paused_s: Math.round((performance.now() - job.pausedAt) / 1000) });
+          else {
+            pausedMs += performance.now() - job.pausedAt;
+            track('reel_resumed', { cards: job.cards, progress_pct: job.pct, paused_s: Math.round((performance.now() - job.pausedAt) / 1000) });
+          }
         },
         onProgress: (f) => {
           job.pct = Math.min(100, Math.round(f * 100)); // the real share of work done, not what the bar shows
@@ -659,7 +673,7 @@ export async function openReel(D, slides, { hideNames = false, fileStem = 'after
           const p = Math.min(100, Math.floor(v * 100));
           fill.style.transform = `scaleX(${v})`;
           bar.setAttribute('aria-valuenow', String(p));
-          pct.textContent = `${p}%`;
+          pct.textContent = `${p}%${left(f)}`;
         },
       });
       wake?.release?.().catch(() => {}); wake = null;

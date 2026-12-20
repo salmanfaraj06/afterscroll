@@ -49,12 +49,20 @@ const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'i
 const mimeOf = (p) => MIME[p.split('.').pop().toLowerCase()] || 'application/octet-stream';
 
 // zip files, read with zip.js: only the central directory is read up front
+// One part that won't open (still downloading, cut short) doesn't sink the others: it is skipped and named
+// in source.skipped. Only when no part opens does this throw, with the first part's error.
 export async function zipSource(files) {
   const { ZipReader, BlobReader, TextWriter, BlobWriter } = await import('@zip.js/zip.js');
   const entries = new Map();
+  const skipped = [];
+  let firstError = null;
   for (const f of files) {
-    const reader = new ZipReader(new BlobReader(f));
-    const list = await reader.getEntries();
+    let list;
+    try { list = await new ZipReader(new BlobReader(f)).getEntries(); } catch (err) {
+      firstError ??= err;
+      skipped.push(f.name);
+      continue;
+    }
     for (const e of list) {
       if (e.directory) continue;
       entries.set(e.filename, {
@@ -63,7 +71,18 @@ export async function zipSource(files) {
       });
     }
   }
-  return makeSource(entries, files.map((f) => f.name));
+  if (skipped.length === files.length) throw firstError;
+  return Object.assign(makeSource(entries, files.map((f) => f.name)), { skipped });
+}
+
+// Is this file a zip? Some phones hand over a zip with no .zip name and a generic type
+// ("document:123", application/octet-stream), so look at its first bytes ("PK\3\4") as well.
+export async function isZip(file) {
+  if (/\.zip$/i.test(file.name) || /zip/.test(file.type)) return true;
+  try {
+    const b = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+    return b[0] === 0x50 && b[1] === 0x4b && b[2] === 3 && b[3] === 4;
+  } catch { return false; }
 }
 
 // loose files with their folder paths (folder picker or a dropped folder)

@@ -3,8 +3,11 @@
 import { fmt, dotUnit, ringUnit } from './slides.js';
 import { track } from './analytics.js';
 import { CREDITS } from './credits.js';
+import { shareOrSave, tapStillFresh } from './share.js';
 
 const SITE = new URL(CREDITS.site).host;
+// a short, data-free label for why an export failed (error names only, never content)
+const reasonOf = (err) => String(err?.name && err.name !== 'Error' ? err.name : err?.message || 'error').replace(/[^\w ]/g, '').slice(0, 40);
 
 // the real clock; the video recorder (reel.js) passes its own so it can step time frame by frame
 const REAL = {
@@ -652,7 +655,21 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
     g.fillText(SITE, x + w / 2, y + h - band / 2);
     g.restore();
   }
+  // A card is rendered first and shared after; rendering takes long enough that the browser often no longer
+  // counts the tap, and then refuses the share sheet. In that case the finished image waits here, the button
+  // says "tap to share", and the next tap shares it straight away.
+  let pending = null; // { key, file }
+  const deliver = (file) => shareOrSave(file, { title: `Afterscroll ’${D.year % 100}`, share: canShareFiles });
+  // resolves with { method, error } (see shareOrSave), or method 'tap_again' when it is waiting for a fresh tap
   async function exportImage(node, name) {
+    if (pending?.key === name) { const { file } = pending; pending = null; return deliver(file); }
+    pending = null;
+    const blob = await renderCard(node);
+    const file = new File([blob], name, { type: 'image/png' });
+    if (canShareFiles && !tapStillFresh()) { pending = { key: name, file }; return { method: 'tap_again' }; }
+    return deliver(file);
+  }
+  async function renderCard(node) {
     const { toBlob } = await import('html-to-image');
     await document.fonts.ready;
     // Safari drops <img> pixels from html-to-image's first pass: inline every image as a data URL,
@@ -666,22 +683,23 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
         restore.push([im, im.src]); im.src = url; await im.decode().catch(() => {});
       } catch { /* keep the original src */ }
     }));
-    const opts = { pixelRatio: Math.max(2, 1080 / node.clientWidth), filter: (n) => !n.classList?.contains('actions') };
-    let raw;
-    try { await toBlob(node, opts).catch(() => {}); raw = await toBlob(node, opts); }
-    finally { restore.forEach(([im, src]) => { im.src = src; }); }
-    if (!raw) throw new Error('Could not render this card as a PNG.');
-    const blob = await toStory(raw, node);
-    if (canShareFiles) {
-      await navigator.share({ files: [new File([blob], name, { type: 'image/png' })], title: `Afterscroll ’${D.year % 100}` });
-      return 'shared';
-    }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    return 'saved';
+    const filter = (n) => !n.classList?.contains('actions');
+    const ratio = Math.max(2, 1080 / node.clientWidth);
+    let raw = null;
+    try {
+      await toBlob(node, { pixelRatio: ratio, filter }).catch(() => {});
+      raw = await toBlob(node, { pixelRatio: ratio, filter }).catch(() => null);
+      // a phone short on memory can fail the full-size render: a smaller one still makes a sharp story image
+      if (!raw && ratio > 2) raw = await toBlob(node, { pixelRatio: 2, filter }).catch(() => null);
+    } finally { restore.forEach(([im, src]) => { im.src = src; }); }
+    if (!raw) throw Object.assign(new Error('Could not render this card as a PNG.'), { name: 'RenderError' });
+    return toStory(raw, node);
   }
+  const exported = (card_id, { method, error }) => {
+    track('card_exported', { card_id, method });
+    // sharing failed even on a fresh tap: this browser can't share files, so later saves just download
+    if (error) { canShareFiles = false; console.error(error); track('card_share_failed', { card_id, reason: reasonOf(error) }); }
+  };
   const fileName = (what) => `afterscroll-${D.year}-${(D.profile.username || 'me').replace(/[^\w.-]/g, '')}-${what}.png`;
 
   function wireSummary(el) {
@@ -714,16 +732,22 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
     btn.textContent = idle;
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
-      btn.textContent = 'Rendering…';
+      if (btn.dataset.busy) return;
+      btn.dataset.busy = '1';
+      btn.textContent = pending ? 'Opening…' : 'Rendering…';
       try {
-        const method = await exportImage(el.querySelector('#poster'), fileName('poster'));
-        btn.textContent = method === 'saved' ? 'Saved' : idle;
-        track('card_exported', { card_id: 'summary', method });
+        const r = await exportImage(el.querySelector('#poster'), fileName('poster'));
+        if (r.method === 'tap_again') btn.textContent = 'Ready: tap to share';
+        else if (r.method === 'dismissed') btn.textContent = idle;
+        else {
+          btn.textContent = r.method === 'shared' ? idle : 'Saved to downloads';
+          exported('summary', r);
+        }
       } catch (err) {
-        if (err?.name !== 'AbortError') console.error(err);
-        btn.textContent = err?.name === 'AbortError' ? idle : 'Try again';
-        if (err?.name !== 'AbortError') track('card_export_failed', { card_id: 'summary' });
-      }
+        console.error(err);
+        btn.textContent = 'Try again';
+        track('card_export_failed', { card_id: 'summary', reason: reasonOf(err) });
+      } finally { delete btn.dataset.busy; }
     });
   }
 
@@ -738,17 +762,17 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
       if (!paused) setPaused(true);
       document.getAnimations().forEach((a) => { try { if (a.effect?.getTiming().iterations !== Infinity) a.finish(); } catch { /* ignore */ } });
       saveBtn.classList.add('busy');
-      if (saveStatus) saveStatus.textContent = 'Preparing PNG…';
+      const id = slides[i].id;
+      if (saveStatus) saveStatus.textContent = pending ? 'Opening…' : 'Preparing PNG…';
       try {
-        const method = await exportImage(el, fileName(slides[i].id));
-        if (saveStatus) saveStatus.textContent = method === 'saved' ? 'Downloaded' : 'Shared or saved';
-        track('card_exported', { card_id: slides[i].id, method });
+        const r = await exportImage(el, fileName(id));
+        const say = { tap_again: 'Ready. Tap save again to share it.', dismissed: 'Canceled', shared: 'Shared or saved', saved: 'Downloaded', saved_fallback: 'Downloaded (sharing isn’t available here)' };
+        if (saveStatus) saveStatus.textContent = say[r.method] || '';
+        if (r.method !== 'tap_again' && r.method !== 'dismissed') exported(id, r);
       } catch (err) {
-        if (err?.name !== 'AbortError') {
-          console.error(err);
-          if (saveStatus) saveStatus.textContent = 'Could not save. Tap to retry.';
-          track('card_export_failed', { card_id: slides[i].id });
-        } else if (saveStatus) saveStatus.textContent = 'Canceled';
+        console.error(err);
+        if (saveStatus) saveStatus.textContent = 'Could not save. Tap to retry.';
+        track('card_export_failed', { card_id: id, reason: reasonOf(err) });
       } finally {
         saveBtn.classList.remove('busy');
         if (!was) setPaused(false);
@@ -776,6 +800,7 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
     hideBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       hide = !hide;
+      pending = null; // a rendered card waiting to be shared shows the old names
       hideBtn.setAttribute('aria-pressed', String(hide));
       hideBtn.setAttribute('aria-label', hide ? "Show friends' names" : "Hide friends' names");
       if (saveStatus) saveStatus.textContent = hide ? 'Names hidden' : 'Names shown';

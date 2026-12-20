@@ -12,6 +12,7 @@
 
 import { fix, emojiIn, emojiKey, wordsIn, TAG_RE, SYSTEM_LINE, LAUGH_RE } from './text.js';
 import { createStyle } from './textstyle.js';
+import { htmlSource } from './html.js';
 
 export class ExportError extends Error {
   constructor(code, message) { super(message); this.code = code; }
@@ -144,15 +145,19 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 
 // ---------- 1. read the files ----------
 export async function load(src, progress = () => {}) {
+  // an HTML export (Instagram's default format) is read through an adapter that hands back JSON-shaped records
+  const isHtml = !src.paths.some((p) => p.endsWith('.json')) && src.paths.some((p) => p.endsWith('.html'));
+  if (isHtml) src = htmlSource(src);
   const json = src.paths.filter((p) => p.endsWith('.json'));
   if (!json.length) {
-    if (src.paths.some((p) => p.endsWith('.html'))) throw new ExportError('html', 'This export is in HTML format.');
+    // only photos and videos: one part of an export Instagram split into several zips
+    if (src.paths.some((p) => /\.(jpe?g|png|webp|heic|mp4|m4a|srt)$/i.test(p))) throw new ExportError('media_only', 'This part of the export only has photos and videos.');
     throw new ExportError('empty', 'No Instagram data found in this file.');
   }
   const known = Object.values(FILES).some((pats) => src.find(pats, NOT_HERE).length) || json.some((p) => MESSAGE_FILE.test(p));
-  if (!known) throw new ExportError('unknown', "This doesn't look like an Instagram export.");
+  if (!known) throw isHtml ? new ExportError('html', 'This HTML export could not be read.') : new ExportError('unknown', "This doesn't look like an Instagram export.");
 
-  const raw = { names: src.names, root: src.root, src };
+  const raw = { names: src.names, root: src.root, src, format: isHtml ? 'html' : 'json' };
   const keys = Object.keys(FILES);
   let k = 0;
   for (const key of keys) {

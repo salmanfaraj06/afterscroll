@@ -125,3 +125,5 @@
 @media (prefers-reduced-motion:reduce){
   .skip,.g-toc a,.g-faq summary::after{transition:none}
 }
+
+.g-agents{font-size:13px;opacity:.75}

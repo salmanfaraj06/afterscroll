@@ -4,6 +4,9 @@
 
 User-agent: *
 Allow: /
+# Content signals (contentsignals.org): yes to search, to answering questions with
+# this content, and to training. Agents: start at /llms.txt or /SKILL.md.
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 # OpenAI (ChatGPT search, user-requested fetches, training)
 User-agent: OAI-SearchBot
@@ -38,4 +41,4 @@ User-agent: MistralAI-User
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://afterscroll.pages.dev/sitemap.xml
+Sitemap: https://afterscroll.fyi/sitemap.xml
