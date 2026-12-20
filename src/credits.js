@@ -4,7 +4,7 @@ export const CREDITS = {
   repo: 'https://github.com/salmanfaraj06/afterscroll',
   site: 'https://afterscroll.fyi/',
   // Tips (Ko-fi). Empty hides the support section, the footer button and the line on the ready screen.
-  support: { url: '', label: 'Buy me a coffee' },
+  support: { url: 'https://ko-fi.com/yourigwrapped', label: 'Buy me a coffee' },
   // Afterscroll's own account. Shown first, and in the footer.
   brand: { label: 'Instagram', handle: '@yourigwrapped', url: 'https://www.instagram.com/yourigwrapped/' },
   links: [
