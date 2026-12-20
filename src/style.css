@@ -990,3 +990,17 @@ body.dragging .nudge{display:none}
 .bf-agents{font:500 13px/1.4 var(--text)}
 .bf-agents a{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--paper) 30%,transparent);text-underline-offset:3px}
 .bf-agents a:hover{color:var(--paper)}
+
+/* "Get Afterscroll as an app" strip (phones only, see src/getapp.js) */
+.getapp{display:flex;align-items:center;gap:10px;padding:10px var(--gut);background:var(--ink);color:var(--paper);font:500 14px/1.35 var(--text)}
+.getapp[hidden]{display:none}
+.getapp-icon{flex:none;width:40px;height:40px;border-radius:10px;background:var(--paper)}
+.getapp-text{flex:1;min-width:0}
+.getapp-h{margin:0;font:700 14px/1.25 var(--text)}
+.getapp-p{margin:2px 0 0;font-size:13px;opacity:.82}
+.getapp-p b{opacity:1;color:var(--yolk);font-weight:700}
+.getapp-share{vertical-align:-3px;color:var(--yolk)}
+.getapp-add{flex:none;min-height:40px;padding:0 20px;border:0;border-radius:999px;background:var(--tomato);color:var(--paper);font:700 14px/1 var(--text);cursor:pointer}
+.getapp-add[hidden]{display:none}
+.getapp-x{flex:none;width:36px;height:44px;margin-right:-8px;border:0;background:none;color:var(--paper);opacity:.6;font:400 26px/1 var(--text);cursor:pointer}
+.getapp-add:focus-visible,.getapp-x:focus-visible{outline:3px solid var(--yolk);outline-offset:2px}

@@ -12,6 +12,7 @@ import { CREDITS } from './credits.js';
 import { track } from './analytics.js';
 import { QUOTES } from './quotes.js';
 import { registerPWA } from './pwa.js';
+import { getAppStrip } from './getapp.js';
 
 registerPWA();
 
@@ -423,6 +424,8 @@ $('remind').onclick = () => {
   $('inappName').textContent = app;
   $('inapp').hidden = false;
 })();
+
+getAppStrip();
 
 // real quotes from src/quotes.js; the section stays hidden until there are some
 if (QUOTES.length) {
