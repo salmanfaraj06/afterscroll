@@ -1004,3 +1004,14 @@ body.dragging .nudge{display:none}
 .getapp-add[hidden]{display:none}
 .getapp-x{flex:none;width:36px;height:44px;margin-right:-8px;border:0;background:none;color:var(--paper);opacity:.6;font:400 26px/1 var(--text);cursor:pointer}
 .getapp-add:focus-visible,.getapp-x:focus-visible{outline:3px solid var(--yolk);outline-offset:2px}
+
+/* "Keep Afterscroll free": the tip section (shown only when CREDITS.support.url is set) */
+.support{padding:clamp(40px,6vw,88px) var(--gut);border-top:3px solid var(--ink);background:var(--yolk);color:var(--ink)}
+.support[hidden]{display:none}
+.support-in{max-width:760px;margin:0 auto;text-align:center;display:grid;justify-items:center;gap:18px}
+.support-in .l-h2{margin:0}
+.support-in p{margin:0;font:500 18px/1.5 var(--text);max-width:560px}
+.l-btn.support-btn{background:var(--tomato);color:var(--paper);box-shadow:5px 5px 0 var(--ink)}
+.l-btn.support-btn:hover{background:var(--ink)}
+.l-btn.support-btn[hidden]{display:none}
+.bigfoot .l-btn.support-btn{box-shadow:5px 5px 0 var(--yolk)}

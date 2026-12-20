@@ -271,7 +271,13 @@ const ICONS = {
   if (brand) { $('followBrand').innerHTML = `${ICONS.instagram}<span>${esc(CREDITS.brand.handle)}</span>`; $('followBrand').href = CREDITS.brand.url; $('followBrand').hidden = false; }
   $('footBy').textContent = `© ${new Date().getFullYear()} Afterscroll`;
   $('codeLink').href = CREDITS.repo;
-  $('readyBy').innerHTML = `Afterscroll is open source. Like it? <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Star it on GitHub</a>.`;
+  const tip = CREDITS.support?.url;
+  $('readyBy').innerHTML = `Afterscroll is free and open source. Like it? <a href="${esc(CREDITS.repo)}" target="_blank" rel="noopener">Star it on GitHub</a>${tip ? ` or <a href="${esc(tip)}" data-support="ready" target="_blank" rel="noopener">buy me a coffee</a>` : ''}.`;
+  if (tip) {
+    for (const id of ['supportLink', 'supportFoot']) $(id).href = tip;
+    $('support').hidden = false; $('supportFoot').hidden = false;
+    document.addEventListener('click', (e) => { const a = e.target.closest('[data-support]'); if (a) track('support_clicked', { from: a.dataset.support }); });
+  }
 })();
 
 // ---------- the hero phone plays real cards from the demo year ----------
