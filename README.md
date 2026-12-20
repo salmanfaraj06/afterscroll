@@ -79,14 +79,16 @@ npm run engine     # only the engine: dist/agent/afterscroll.mjs
 
 ## Use it from an AI agent
 
-Some people are happy to give their export to their own AI but don't want it on anyone else's server. For them, the same code that runs the website ships as one Node.js file with no dependencies: [afterscroll.fyi/agent/afterscroll.mjs](https://afterscroll.fyi/agent/afterscroll.mjs), built from [`engine/cli.js`](engine/cli.js).
+Some people are happy to give their export to their own AI but don't want it on anyone else's server. For them, the same code that runs the website ships as one Node.js file with no dependencies, on npm as [`afterscroll`](https://www.npmjs.com/package/afterscroll) and at [afterscroll.fyi/agent/afterscroll.mjs](https://afterscroll.fyi/agent/afterscroll.mjs), built from [`engine/cli.js`](engine/cli.js).
 
 ```bash
-node afterscroll.mjs instagram-export.zip            # headline stats + a Wrapped link
-node afterscroll.mjs part1.zip part2.zip --year 2025 --tz Asia/Colombo
-node afterscroll.mjs ./unzipped-export --private     # friends' names as initials, no quoted messages
-node afterscroll.mjs instagram-export.zip --json     # every number, for an agent to work with
+npx afterscroll instagram-export.zip            # headline stats + a Wrapped link
+npx afterscroll part1.zip part2.zip --year 2025 --tz Asia/Colombo
+npx afterscroll ./unzipped-export --private     # friends' names as initials, no quoted messages
+npx afterscroll instagram-export.zip --json     # every number, for an agent to work with
 ```
+
+The same commands work with the downloaded file as `node afterscroll.mjs …`. Releases are on [GitHub](https://github.com/salmanfaraj06/afterscroll/releases).
 
 It needs Node 20 or newer, and runs wherever an agent can run commands: Claude Code, Codex, Cursor or a code sandbox.
 

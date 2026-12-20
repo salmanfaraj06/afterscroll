@@ -59,11 +59,11 @@ Instagram usually takes a few minutes to a day and sends a notification (it allo
 
 Use this only when the person chooses to share the zip with you and you can run commands with Node.js 20 or newer (Claude Code, Codex, Cursor, a code sandbox). It uses the same code as the website, so the numbers and cards match.
 
-1. Get the engine: https://afterscroll.fyi/agent/afterscroll.mjs (one file, no dependencies, MIT). If you can't download it, the source is in `engine/cli.js` at https://github.com/salmanfaraj06/afterscroll.
+1. Get the engine. Easiest: `npx afterscroll` (the npm package `afterscroll`). Or download the single file https://afterscroll.fyi/agent/afterscroll.mjs (no dependencies, MIT) and run it with `node`. The source is `engine/cli.js` at https://github.com/salmanfaraj06/afterscroll.
 2. Run it on their export, passing every zip part if there are several:
 
    ```
-   node afterscroll.mjs instagram-export.zip
+   npx afterscroll instagram-export.zip
    ```
 
    Options: `--year 2025` for another year, `--tz Europe/London` for their time zone (default: the machine's, which in a sandbox is often UTC, so ask them), `--private` to turn friends' names into initials and leave out quoted messages, searches and places, `--json` for every number.
