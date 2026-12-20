@@ -24,6 +24,30 @@ Anyone you send the link to sees that Wrapped, so use `--private` before sharing
 
 Needs Node.js 20 or newer. One file, no dependencies.
 
+## In Claude, Cursor and other AI apps
+
+`npx -y afterscroll mcp` runs it as an MCP server (stdio) with three tools: `instagram_wrapped`, `instagram_wrapped_years` and `instagram_export_guide`. The Wrapped page is saved and opened on your machine.
+
+```json
+{ "mcpServers": { "afterscroll": { "command": "npx", "args": ["-y", "afterscroll", "mcp"] } } }
+```
+
+Claude Code: `/plugin install afterscroll --marketplace salmanfaraj06/afterscroll`
+
+## As a library
+
+```js
+import { wrapped, readExport, yearsIn, summarize } from 'afterscroll';
+
+const w = await wrapped(['instagram-export.zip'], { tz: 'Asia/Kolkata', private: false });
+w.highlights; // type, texting age, top chat, emoji, peak hour, likes, messages…
+w.summary;    // every number the cards use (JSON)
+w.link;       // https://afterscroll.fyi/#w=…
+w.page;       // HTML with a Play button
+```
+
+Reads JSON and HTML exports, zips (lazily), split zips and folders, and fixes Instagram's garbled text encoding. No network requests. Types included.
+
 ## Get your export
 
 Instagram → Settings and activity → Accounts Centre → Your information and permissions → Export your information → Create export → Export to device. Pick **Format: JSON** (HTML works too), **Date range: Last year** or **All time**, **Media quality: Low**. Full guide: [afterscroll.fyi/instagram-data-export](https://afterscroll.fyi/instagram-data-export/)

@@ -1,0 +1,12 @@
+{
+  "name": "afterscroll",
+  "description": "Afterscroll: an Instagram Wrapped made from your own Instagram data export, on your machine.",
+  "owner": { "name": "Salman Faraj", "url": "https://github.com/salmanfaraj06" },
+  "plugins": [
+    {
+      "name": "afterscroll",
+      "source": "./plugins/afterscroll",
+      "description": "Make your Instagram Wrapped (year in review) from your Instagram data export: /wrapped, an MCP server and a skill. Nothing is uploaded."
+    }
+  ]
+}

@@ -55,6 +55,10 @@ Instagram usually takes a few minutes to a day and sends a notification (it allo
 3. Drop the zip on the page, or tap the button and pick it. If Instagram split it into several zips, select all of them at once.
 4. Pick the year if asked, then press play.
 
+## If you have the Afterscroll MCP tools
+
+If the tools `instagram_wrapped`, `instagram_wrapped_years` and `instagram_export_guide` are available (the MCP server `npx -y afterscroll mcp`, or the Claude Code plugin `/plugin install afterscroll --marketplace salmanfaraj06/afterscroll`), use them: `instagram_wrapped` reads the export on the person's machine, saves the Wrapped page and opens it. The rules below still apply.
+
 ## Step 5 (optional): they give the export to you
 
 Use this only when the person chooses to share the zip with you and you can run commands with Node.js 20 or newer (Claude Code, Codex, Cursor, a code sandbox). It uses the same code as the website, so the numbers and cards match.

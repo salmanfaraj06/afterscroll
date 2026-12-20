@@ -23,8 +23,10 @@
     "modern-screenshot": "4.7.0"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "linkedom": "^0.18.15",
-    "vite": "^6.0.5"
+    "vite": "^6.0.5",
+    "zod": "^4.6.7"
   },
   "license": "MIT",
   "repository": "github:salmanfaraj06/afterscroll",

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "afterscroll": {
+      "command": "npx",
+      "args": ["-y", "afterscroll@latest", "mcp"]
+    }
+  }
+}

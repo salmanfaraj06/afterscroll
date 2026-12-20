@@ -99,6 +99,54 @@ It needs Node 20 or newer, and runs wherever an agent can run commands: Claude C
 
 Agents find this through [`SKILL.md`](public/SKILL.md) (step 5), [`llms.txt`](public/llms.txt) and [`/.well-known/ai-catalog.json`](public/.well-known/ai-catalog.json). They're told to offer the website first, and never to send the export to any other service.
 
+### In Claude, Cursor and other AI apps (MCP)
+
+`npx -y afterscroll mcp` runs Afterscroll as an MCP server on your own machine, with three tools: `instagram_wrapped` (makes the Wrapped, saves the page and opens it in your browser), `instagram_wrapped_years` and `instagram_export_guide`. It's listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.salmanfaraj06/afterscroll`.
+
+Add it to Claude Desktop (`claude_desktop_config.json`), Cursor (`.cursor/mcp.json`) or any client that takes the same shape:
+
+```json
+{
+  "mcpServers": {
+    "afterscroll": { "command": "npx", "args": ["-y", "afterscroll", "mcp"] }
+  }
+}
+```
+
+Then ask: *"Make my Instagram Wrapped from ~/Downloads/instagram-me-2026-12-20.zip"*.
+
+### Claude Code plugin
+
+```
+/plugin install afterscroll --marketplace salmanfaraj06/afterscroll
+```
+
+On older Claude Code: `/plugin marketplace add salmanfaraj06/afterscroll`, then `/plugin install afterscroll@afterscroll`. You get the MCP server, a skill, and `/wrapped [path] [year]`. The plugin lives in [`plugins/afterscroll/`](plugins/afterscroll).
+
+### ChatGPT
+
+[`gpt/`](gpt) has the instructions for an "Instagram Wrapped" GPT that runs the engine in ChatGPT's code sandbox.
+
+### As a library
+
+The npm package is also a parser for Instagram data exports, with types:
+
+```js
+import { wrapped, readExport, yearsIn, summarize, highlights } from 'afterscroll';
+
+const w = await wrapped(['instagram-me-2026-12-20.zip'], { tz: 'Asia/Kolkata' });
+w.highlights;  // type, texting age, top chat, emoji, peak hour, likes, messages…
+w.summary;     // every number the cards use, for one year (JSON)
+w.link;        // https://afterscroll.fyi/#w=…
+w.page;        // an HTML page with a Play button
+
+const raw = await readExport('./unzipped-export');   // every record, before counting
+yearsIn(raw);                                         // [{ year: 2026, n: 11250 }, …]
+summarize(raw, { year: 2025 });
+```
+
+It reads JSON and HTML exports, zips (lazily, so multi-GB is fine), split zips and folders, and repairs Instagram's garbled text encoding. Nothing makes a network request.
+
 ## How it copes with everyone's export being different
 
 Exports differ by account age, region, settings and the month Instagram generated them, so nothing assumes a fixed layout.
@@ -143,7 +191,12 @@ The bars are a judgement of "a lot", not statistics about other people, so the c
 | `src/share.js` | the share sheet, or a download where there isn't one |
 | `src/wrapped-link.js` | packs a year's summary into a `#w=` link and unpacks it |
 | `public/w.js` | takes a `#w=` link off the address before analytics loads |
-| `engine/cli.js` | the Node engine for agents and the command line (`npm run engine` bundles it) |
+| `engine/index.js` | the library: read an export in Node, summarise a year, highlights, link, page |
+| `engine/cli.js` | the command line (`npx afterscroll`); `npm run engine` builds it and the npm package in `npm/` |
+| `engine/mcp.js` | the MCP server (`npx afterscroll mcp`) |
+| `server.json` | the MCP Registry entry |
+| `plugins/afterscroll/`, `.claude-plugin/` | the Claude Code plugin and its marketplace |
+| `gpt/` | instructions for a ChatGPT GPT |
 | `src/demo.js` | the fictional demo year |
 | `src/credits.js` | author links shown on the page |
 

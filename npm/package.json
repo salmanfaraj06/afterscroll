@@ -1,14 +1,26 @@
 {
   "name": "afterscroll",
-  "version": "1.1.0",
-  "description": "Instagram Wrapped from your own data export, made on your machine or by your own AI. Prints your year's stats and a link that plays the story cards; nothing reaches a server.",
+  "version": "1.2.0",
+  "description": "Instagram Wrapped from your own data export: a CLI, an MCP server for AI apps, and a library that parses Instagram exports. Runs on your machine; nothing reaches a server.",
+  "mcpName": "io.github.salmanfaraj06/afterscroll",
   "type": "module",
   "bin": {
     "afterscroll": "afterscroll.mjs"
   },
-  "main": "afterscroll.mjs",
+  "main": "index.mjs",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "afterscroll.mjs",
+    "index.mjs",
+    "index.d.ts",
+    "lib/",
     "README.md",
     "LICENSE"
   ],
@@ -16,14 +28,21 @@
     "node": ">=20"
   },
   "keywords": [
-    "instagram",
-    "instagram-wrapped",
-    "wrapped",
-    "year-in-review",
-    "data-export",
-    "privacy",
     "ai-agents",
-    "cli"
+    "claude",
+    "cli",
+    "data-export",
+    "instagram",
+    "instagram-data",
+    "instagram-export",
+    "instagram-wrapped",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "parser",
+    "privacy",
+    "wrapped",
+    "year-in-review"
   ],
   "homepage": "https://afterscroll.fyi",
   "repository": {

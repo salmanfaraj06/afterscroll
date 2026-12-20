@@ -7,3 +7,5 @@ private
 npm/afterscroll.mjs
 npm/LICENSE
 *.tgz
+npm/index.mjs
+npm/lib/

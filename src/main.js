@@ -68,7 +68,10 @@ new IntersectionObserver(([e]) => $('ltop').classList.toggle('past', !e.isInters
   .observe(document.querySelector('.hero-cta'));
 // each card on the landing plays that card from the demo year
 document.querySelectorAll('[data-card]').forEach((b) => (b.onclick = () => { track('demo_started', { from: 'tile' }); startDemo(b.dataset.card); }));
-$('restart').onclick = () => { cleanup(); show('landing'); };
+$('restart').onclick = () => {
+  if (D?.fromLink) { track('make_own_clicked', { from: 'ready' }); location.href = '/?from=link#start'; return; }
+  cleanup(); show('landing');
+};
 // A/B: which arm this visitor saw, and the "get mine" jump to the steps (a secondary metric)
 track('ab_exposure');
 $('getHero').addEventListener('click', () => track('get_mine_clicked', { from: 'hero' }));
@@ -187,9 +190,18 @@ function ready(years = []) {
   const first = (D.profile.name || '').trim().split(/\s+/)[0] || D.profile.username || 'there';
   const cards = storyFor(D).length;
   $('readyWho').innerHTML = `${D.profile.avatar ? `<img class="ready-av" src="${esc(D.profile.avatar)}" alt="">` : ''}<span>@${esc(D.profile.username || 'you')}</span>`;
-  $('readyH').innerHTML = `Hey ${esc(first)}.`;
+  const moments = fmt(D.totals.likes + D.totals.dmTotal + D.totals.saved + D.totals.stories);
   $('readyNote').hidden = raw?.format !== 'html';
-  $('readyP').textContent = `${D.year} is ready: ${cards} cards, built from ${fmt(D.totals.likes + D.totals.dmTotal + D.totals.saved + D.totals.stories)} moments in your export. Tap through it like a story; hold to pause.`;
+  if (D.fromLink) {
+    // whoever opened the link: its owner, or a friend it was sent to
+    $('readyH').innerHTML = `${esc(first)}’s ${D.year}.`;
+    $('readyP').textContent = `An Instagram year in ${cards} cards, built from ${moments} moments in ${first}’s own data export. Tap through it like a story; hold to pause.`;
+    $('restart').innerHTML = 'Make your own <span aria-hidden="true">→</span>';
+  } else {
+    $('readyH').innerHTML = `Hey ${esc(first)}.`;
+    $('readyP').textContent = `${D.year} is ready: ${cards} cards, built from ${moments} moments in your export. Tap through it like a story; hold to pause.`;
+    $('restart').textContent = 'Use a different export';
+  }
   $('years').innerHTML = years.length > 1 ? years.map((y) => `<button type="button" data-y="${y}" aria-pressed="${y === D.year}">${y}</button>`).join('') : '';
   $('years').querySelectorAll('button').forEach((b) => (b.onclick = async () => {
     b.textContent = '…';
@@ -421,7 +433,14 @@ const q = new URLSearchParams(location.search);
 if (window.__afterscrollLink) openLink(window.__afterscrollLink);
 else if (q.has('demo')) startDemo(q.get('card') ?? q.get('s'));
 else if (import.meta.env.DEV && q.has('persona')) openPersona(q.get('persona'));
-else show('landing');
+else {
+  show('landing');
+  // "Make your own" from a shared Wrapped lands on the steps (show() just scrolled to the top)
+  if (location.hash === '#start') {
+    const go = () => setTimeout(() => $('start')?.scrollIntoView({ block: 'start' }), 60);
+    document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
+  }
+}
 
 // a Wrapped link (#w=…, see src/wrapped-link.js): a summary made on the person's machine or by their AI.
 // public/w.js already took it off the address; it's decoded here and nothing from it is sent anywhere.
@@ -430,6 +449,7 @@ async function openLink(s) {
   try {
     const { decode } = await import('./wrapped-link.js');
     D = derive(await decode(s));
+    D.fromLink = true; // may be a friend's year: the ready screen and the last card point to making your own
   } catch (e) {
     console.error(e);
     fail('link');

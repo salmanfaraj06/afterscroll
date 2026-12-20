@@ -8,6 +8,8 @@
     { "type": "llms-full-txt", "url": "https://afterscroll.fyi/llms-full.txt", "description": "The whole site as one plain-text file" },
     { "type": "agent-skill", "url": "https://afterscroll.fyi/SKILL.md", "description": "Step-by-step instructions for an agent helping a person see their Instagram Wrapped" },
     { "type": "agent-tool", "url": "https://afterscroll.fyi/agent/afterscroll.mjs", "description": "Node.js engine: reads an Instagram export on the machine it runs on and prints the stats plus a Wrapped link whose data never reaches a server" },
+    { "type": "mcp-server", "url": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.salmanfaraj06/afterscroll", "description": "MCP server (stdio): npx -y afterscroll mcp. Tools: instagram_wrapped, instagram_wrapped_years, instagram_export_guide" },
+    { "type": "npm-package", "url": "https://www.npmjs.com/package/afterscroll", "description": "CLI, MCP server and library for Instagram data exports" },
     { "type": "markdown", "url": "https://afterscroll.fyi/index.md", "description": "Home page as Markdown" },
     { "type": "markdown", "url": "https://afterscroll.fyi/instagram-data-export.md", "description": "Instagram data export guide as Markdown" },
     { "type": "sitemap", "url": "https://afterscroll.fyi/sitemap.xml" },

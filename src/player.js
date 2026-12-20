@@ -717,6 +717,12 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
         vid.textContent = 'Try again';
       }
     });
+    // a Wrapped opened from a link (often a friend's): the way to the start of your own
+    el.querySelector('#mine')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      track('make_own_clicked', { from: 'story_end' });
+      location.href = '/?from=link#start';
+    });
     // send the site to a friend. Only the site's own address and a generic line go out, nothing from the export.
     el.querySelector('#friend')?.addEventListener('click', async (e) => {
       e.stopPropagation();
