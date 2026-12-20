@@ -72,12 +72,15 @@ export function play(D, slides, { onExit, start, mini = false, els = null, clock
     if (!c.group) masks.set(n.split(/\s+/)[0], initials(n.split(/\s+/)[0]));
   }
   const nameRe = masks.size && new RegExp(`(?<![\\p{L}\\p{N}])(${[...masks.keys()].sort((a, b) => b.length - a.length).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'gu');
+  // other people's @handles (liked accounts, tags) too: @asma.qe.tech → @a•••. Your own stays.
+  const me = (D.profile?.username || '').toLowerCase();
+  const handleRe = /(?<![\p{L}\p{N}_.])@([\p{L}\p{N}_.]+)/gu;
+  const maskHandles = (t) => t.replace(handleRe, (m, h) => (h.toLowerCase() === me ? m : `@${h[0]}•••`));
   function maskNames(el) {
-    if (!nameRe) return;
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let n; (n = w.nextNode());) {
       const orig = n._orig ?? n.data;
-      const out = hide ? orig.replace(nameRe, (m) => masks.get(m)) : orig;
+      const out = hide ? maskHandles(nameRe ? orig.replace(nameRe, (m) => masks.get(m)) : orig) : orig;
       if (out !== n.data) { n._orig = orig; n.data = out; }
     }
     fit(el);
