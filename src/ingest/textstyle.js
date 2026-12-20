@@ -29,16 +29,33 @@ export const SLANG = {
     'congratulations', 'congrats to you', 'many happy returns', 'have a nice day', 'blessed', 'thank you so much', 'well done', 'okay.', 'ok.',
     'hello dear', 'lots of love', 'same to you', 'pls call', 'call me', 'sorry for late reply', 'fyi', 'asap', 'as well'],
 };
-// Sri Lankan Tamil and Sinhala, in their own scripts and romanised. Older: the good-morning and blessing
-// culture documented across South Asia. Younger: romanised compressions of Singlish/Tanglish chat.
+// Sri Lankan Tamil and Sinhala, and Indian Hindi, Marathi and Kannada, in their own scripts and romanised.
+// Older: the good-morning and blessing culture documented across South Asia. Younger: romanised
+// compressions and slang of Singlish/Tanglish and Hinglish/Kanglish chat (no profanity: these words can
+// appear on a card).
 export const LOCAL = {
   old: ['காலை வணக்கம்', 'இனிய காலை', 'இனிய இரவு', 'இரவு வணக்கம்', 'வணக்கம்', 'நன்றி', 'வாழ்த்துக்கள்', 'வாழ்த்துகள்', 'கடவுள்',
     'ஆசீர்வாதம்', 'இறைவன்', 'சுபம்', 'vanakkam', 'nandri', 'valthukkal', 'vazhthukkal',
     'සුභ උදෑසනක්', 'සුබ උදෑසනක්', 'සුභ රාත්‍රියක්', 'සුබ රාත්‍රියක්', 'සුභ රාත්රියක්', 'සුබ රාත්රියක්', 'සුභ පැතුම්', 'සුබ පැතුම්',
     'තෙරුවන් සරණයි', 'තෙරුවන් සරණ', 'ස්තුතියි', 'බොහොම ස්තුතියි', 'ජය වේවා', 'දෙවි පිහිටයි', 'ආයුබෝවන්', 'ඔබතුමා', 'ඔබතුමිය',
-    'suba udesanak', 'subha udesanak', 'suba udasanak', 'subha udasanak', 'suba rathriyak', 'theruwan saranai', 'jaya wewa', 'ayubowan', 'obathuma'],
+    'suba udesanak', 'subha udesanak', 'suba udasanak', 'subha udasanak', 'suba rathriyak', 'theruwan saranai', 'jaya wewa', 'ayubowan', 'obathuma',
+    // India: good-morning-ji culture, greetings and blessings (Hindi, Marathi, Kannada)
+    'good morning ji', 'gm ji', 'good night ji', 'namaste ji', 'jai shri ram', 'jai shree ram', 'jai shri krishna', 'jai shree krishna',
+    'radhe radhe', 'ram ram', 'har har mahadev', 'jai mata di', 'shubh prabhat', 'suprabhat', 'shubh ratri', 'pranam', 'dhanyavad', 'dhanyawad',
+    'shubh sakal', 'namaskar', 'namaskara', 'shubhodaya', 'god bless you beta',
+    'सुप्रभात', 'शुभ प्रभात', 'शुभ रात्रि', 'जय श्री राम', 'जय श्री कृष्ण', 'राधे राधे', 'नमस्ते', 'प्रणाम', 'धन्यवाद', 'शुभ सकाळ', 'नमस्कार',
+    'ಶುಭೋದಯ', 'ನಮಸ್ಕಾರ', 'ಧನ್ಯವಾದಗಳು', 'ಶುಭ ರಾತ್ರಿ',
+    // Indian Tamil (Chennai)
+    'kaalai vanakkam', 'iniya kaalai vanakkam', 'iniya iravu', 'iravu vanakkam', 'nalvazhthukkal', 'iniya nalvazhthukkal',
+    'murugan thunai', 'om namah shivaya', 'om muruga', 'kadavul aasirvadham', 'ellam avan seyal',
+    'காலை வணக்கம்', 'இனிய காலை வணக்கம்', 'நல்வாழ்த்துக்கள்', 'முருகன் துணை', 'ஓம் நமசிவாய', 'எல்லாம் அவன் செயல்'],
   young: ['bn', 'mn', 'mkd', 'mokd', 'mkdd', 'nh', 'ehenm', 'thma', 'mta', 'oyt', 'choon', 'supiri', 'gammac', 'gammak', 'ela', 'hutto', 'ado',
-    'enna da', 'dei', 'mokka', 'vera level', 'loosu', 'ponga da', 'sema'],
+    'enna da', 'dei', 'mokka', 'vera level', 'loosu', 'ponga da', 'sema',
+    // Hinglish, Bombay and Bengaluru chat
+    'kya scene', 'scene kya hai', 'pakka', 'chill maar', 'ded', 'sed', 'bhai pls', 'op bhai', 'abe', 'oye', 'bindaas', 'jhakaas',
+    'maga', 'macha', 'sakkath', 'swalpa adjust',
+    // Chennai Tanglish
+    'machi', 'semma', 'gethu', 'bayangaram', 'kalakkal', 'nanba', 'enna pa', 'po da', 'vaa da', 'scene ah', 'chumma', 'mokkai'],
 };
 const phraseRe = (list) => new RegExp(`(?:^|[^\\p{L}\\p{N}])(${list.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?=$|[^\\p{L}\\p{N}])`, 'gu');
 const SLANG_RE = Object.fromEntries(Object.entries(SLANG).map(([k, v]) => [k, phraseRe(v)]));

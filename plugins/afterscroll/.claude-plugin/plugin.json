@@ -1,10 +1,19 @@
 {
   "name": "afterscroll",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Make your Instagram Wrapped (a Spotify Wrapped-style year in review) from your own Instagram data export, on your machine. Nothing is uploaded.",
-  "author": { "name": "Salman Faraj", "url": "https://github.com/salmanfaraj06" },
+  "author": {
+    "name": "Salman Faraj",
+    "url": "https://github.com/salmanfaraj06"
+  },
   "homepage": "https://afterscroll.fyi",
   "repository": "https://github.com/salmanfaraj06/afterscroll",
   "license": "MIT",
-  "keywords": ["instagram", "wrapped", "year-in-review", "instagram-export", "privacy"]
+  "keywords": [
+    "instagram",
+    "wrapped",
+    "year-in-review",
+    "instagram-export",
+    "privacy"
+  ]
 }

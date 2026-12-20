@@ -65,6 +65,21 @@ const STOP_LISTS = [
   `yang dan itu ini aku kamu dia ada tidak gak nggak ga udah sudah bisa juga sama aja wkwk wkwkwk`,
   // Romanised South Asian chat filler
   `machan machang aiyo aiyoo hai hain nahi nahin kya kyu kuch acha accha haan bhai yaar`,
+  // Hinglish (romanised Hindi): Delhi, Mumbai and most of India's DMs
+  `toh ki ka ke ko se mein mai tu tum aap mera meri mere tera teri tere apna kar karna krna karo kro kiya
+   ho hu hoon hun tha thi bhi nhi nai na abhi kab kaise kaisa kyun kyon kaha kahan yeh woh vo haa hn ji
+   raha rha rahi rhi rahe gaya gya gayi gyi diya liya sab koi aur lekin phir fir bas wala wali wale kitna matlab hota hoga`,
+  // Hindi and Marathi in Devanagari
+  `है हैं और का की के को में से नहीं भी तो यह वह था थी मैं तुम आप हम क्या कि पर ही आहे नाही आणि पण`,
+  // romanised Marathi (Mumbai, Pune)
+  `ahe aahe nahi kay ani aani pan zala jhala hoy nako bagh kasa kashi kuthe kadhi mala tula amhi tumhi ata aata`,
+  // Tanglish (romanised Tamil: Chennai, and Tamil speakers everywhere) and Tamil script
+  `enna enga engae eppo epdi eppadi illa illai irukku iruku iruken irukken romba konjam naan nee avan aval
+   ithu athu idhu adhu ippo appo seri sari aama amma vaa poda podi nalla enakku unakku sollu sonna
+   என்ன இல்லை இல்ல இருக்கு நான் நீ அது இது சரி ஆமா ரொம்ப இப்போ எனக்கு உனக்கு`,
+  // romanised Kannada (Bengaluru) and Kannada script
+  `illa houdu enu yenu alla beda gottilla aitu aytu madu maadi banni swalpa ondu yaake hogu ide idu adu nanu ninu
+   ಇದೆ ಇಲ್ಲ ಮತ್ತು ಅದು ಇದು ನಾನು ನೀನು ಏನು ಹೌದು ಬೇಡ`,
 ];
 export const STOP = new Set(STOP_LISTS.join(' ').split(/\s+/).filter(Boolean));
 

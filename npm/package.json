@@ -1,6 +1,6 @@
 {
   "name": "afterscroll",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Instagram Wrapped from your own data export: a CLI, an MCP server for AI apps, and a library that parses Instagram exports. Runs on your machine; nothing reaches a server.",
   "mcpName": "io.github.salmanfaraj06/afterscroll",
   "type": "module",
