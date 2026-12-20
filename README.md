@@ -6,7 +6,7 @@
 
 **A free, private Instagram Wrapped: your Instagram year in review, rebuilt from your own data.** Instagram has no built-in Wrapped that counts your own activity for the year, so Afterscroll makes one from the data export Instagram lets every user download. Drop the export Instagram gives you and get a tap-through story: the hour you couldn't put the phone down, your number one chat, the emoji you sent most, the word you typed most, what the ad system thinks you are, and a poster to share.
 
-Everything runs in your browser. The zip is never uploaded, there is no server, no account and no AI. Google Analytics counts page visits and a few product actions (export submitted, report viewed, card downloaded/shared, and the steps of making a video: opened, started, paused, cancelled, finished, saved, failed, with the card IDs picked, how long it took and how far it got); it receives no filenames, account details, message content, or report data. Fonts are bundled with the page.
+Everything runs in your browser. The zip is never uploaded, there is no account and no AI, and the only server-side piece is an opt-in list of push addresses for app notifications (see [Notifications](#notifications)). Google Analytics counts page visits and a few product actions (export submitted, report viewed, card downloaded/shared, and the steps of making a video: opened, started, paused, cancelled, finished, saved, failed, with the card IDs picked, how long it took and how far it got); it receives no filenames, account details, message content, or report data. Fonts are bundled with the page.
 
 Rather have your own AI make it? Claude, ChatGPT or any agent that can run Node can run the [Afterscroll engine](#use-it-from-an-ai-agent) on your export and hand back a link that plays your Wrapped. Your data goes only to the AI you chose, never to Afterscroll.
 
@@ -176,6 +176,20 @@ The bars are a judgement of "a lot", not statistics about other people, so the c
 - `npm run edge` builds about 40 fake exports in Instagram's real file format (no posts, 2 posts, 500 posts, nothing at all, a million likes, one friend, only group chats, a one-week export, very long names, non-Latin names and more), runs each through the real extractor and every card, and checks wording, numbers and plurals. Open one in the dev server with `?persona=<id>`; the list is in `src/dev/personas.js`.
 - `npm run population` runs 300 random people and reports how varied the types are .
 
+## Notifications
+
+Phones can add Afterscroll to the home screen (the strip at the top of the home page says how). Inside the installed app, a **Turn on notifications** card asks for permission only when tapped. If allowed, the phone's push address is saved in Cloudflare KV by [`functions/api/push.js`](functions/api/push.js). On iPhone this needs iOS 16.4 or later and the app on the Home Screen.
+
+Sending is manual, from your own machine (the private push key never leaves `.push/`):
+
+```bash
+npm run push:token      # once: makes .push/admin-token and gives it to the live site
+npm run push:count      # how many people have notifications on
+npm run push:broadcast -- 'Merry Christmas 🎄' 'Your 2026 Instagram Wrapped is ready. Tap to see it.'
+```
+
+`push:broadcast` shows the message and the number of people, asks before sending, and removes addresses that no longer work (the app was removed or notifications turned off). A third argument sets the page a tap opens (default `/?source=push`). `/lab/push/` and `npm run push:send` test a single device.
+
 ## Code map
 
 | Path | What it does |
@@ -202,7 +216,7 @@ The bars are a judgement of "a lot", not statistics about other people, so the c
 
 ## Privacy
 
-There is no backend. A Wrapped link carries its data after `#`, which browsers don't send to servers, and the page removes it from the address before analytics loads. The page reads the files with the File API, keeps the results in memory, and forgets them when the tab closes. Saving a card renders it to a PNG on your device, and saving the video makes the MP4 on your device too. Google Analytics records only coarse actions and the selected card ID; a completed share-sheet action does not tell us whether or where the image was later posted. Don't commit real exports to a fork: `private/` is git-ignored for local testing.
+The only backend is [`functions/api/push.js`](functions/api/push.js), which keeps the push addresses of people who turned on notifications in the installed app: an address at Apple, Google, Mozilla or Microsoft plus its two encryption keys, a rough OS and a date. No names, numbers or export data, and it is never asked for without a tap. A Wrapped link carries its data after `#`, which browsers don't send to servers, and the page removes it from the address before analytics loads. The page reads the files with the File API, keeps the results in memory, and forgets them when the tab closes. Saving a card renders it to a PNG on your device, and saving the video makes the MP4 on your device too. Google Analytics records only coarse actions and the selected card ID; a completed share-sheet action does not tell us whether or where the image was later posted. Don't commit real exports to a fork: `private/` is git-ignored for local testing.
 
 ## License
 

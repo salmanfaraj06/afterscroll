@@ -29,3 +29,16 @@ self.addEventListener('notificationclick', (e) => {
     return self.clients.openWindow(url);
   })());
 });
+
+// The push service replaced this phone's push address: save the new one so broadcasts still arrive.
+self.addEventListener('pushsubscriptionchange', (e) => {
+  e.waitUntil((async () => {
+    const old = e.oldSubscription;
+    const sub = e.newSubscription || (old?.options?.applicationServerKey
+      ? await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: old.options.applicationServerKey })
+      : null);
+    const send = (method, body) => fetch('/api/push', { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    if (sub) await send('POST', { subscription: sub, os: /Android/.test(navigator.userAgent) ? 'android' : /iPhone|iPad|iPod|Mac/.test(navigator.userAgent) ? 'ios' : 'other' });
+    if (old && old.endpoint !== sub?.endpoint) await send('DELETE', { endpoint: old.endpoint });
+  })().catch(() => {}));
+});

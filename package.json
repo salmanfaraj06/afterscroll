@@ -14,7 +14,10 @@
     "population": "node scripts/population.mjs",
     "deploy": "npm run build && npx --yes wrangler pages deploy dist --project-name afterscroll --branch main",
     "push:keys": "node scripts/push.mjs keys",
-    "push:send": "node scripts/push.mjs send"
+    "push:send": "node scripts/push.mjs send",
+    "push:token": "node scripts/push.mjs token",
+    "push:count": "node scripts/push.mjs count",
+    "push:broadcast": "node scripts/push.mjs broadcast"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

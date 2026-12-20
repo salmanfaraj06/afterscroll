@@ -13,6 +13,7 @@ import { track } from './analytics.js';
 import { QUOTES } from './quotes.js';
 import { registerPWA } from './pwa.js';
 import { getAppStrip } from './getapp.js';
+import { notifyCard } from './notify.js';
 
 registerPWA();
 
@@ -426,6 +427,7 @@ $('remind').onclick = () => {
 })();
 
 getAppStrip();
+notifyCard().catch(() => {});
 
 // real quotes from src/quotes.js; the section stays hidden until there are some
 if (QUOTES.length) {

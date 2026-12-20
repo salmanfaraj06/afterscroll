@@ -11,3 +11,5 @@ npm/index.mjs
 npm/lib/
 .push/
 .env.local
+.dev.vars
+.wrangler/

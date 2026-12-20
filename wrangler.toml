@@ -1,0 +1,9 @@
+# Cloudflare Pages settings. The only server-side piece is functions/api/push.js,
+# which keeps the push addresses of people who turned on notifications in the app.
+name = "afterscroll"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "PUSH"
+id = "4f5706cd2f2e4cb7b48bc488de5fdc20"
