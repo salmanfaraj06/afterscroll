@@ -9,3 +9,5 @@ npm/LICENSE
 *.tgz
 npm/index.mjs
 npm/lib/
+.push/
+.env.local

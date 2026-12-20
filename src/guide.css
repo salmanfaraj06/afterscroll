@@ -127,3 +127,10 @@
 }
 
 .g-agents{font-size:13px;opacity:.75}
+
+/* lab pages */
+.g-body.lab{max-width:1200px;margin:0 auto;padding:0 var(--gut) clamp(48px,8vw,96px);box-sizing:border-box}
+.g-body.lab>section{max-width:760px}
+.lab pre{white-space:pre-wrap;word-break:break-all;font:500 12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);max-height:280px;overflow:auto}
+.g-callout.lab-sub pre,.lab .g-callout pre{background:color-mix(in srgb,var(--paper) 12%,transparent)}
+.lab .l-btn{margin:4px 8px 4px 0}

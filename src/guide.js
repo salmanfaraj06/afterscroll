@@ -4,6 +4,9 @@ import '@fontsource-variable/instrument-sans/index.css';
 import './style.css';
 import './guide.css';
 import { track } from './analytics.js';
+import { registerPWA } from './pwa.js';
+
+registerPWA();
 
 // the sticky bar gets its shadow once the page scrolls
 const top = document.querySelector('.g-top');

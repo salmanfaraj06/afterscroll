@@ -1,7 +1,10 @@
 {
+  "id": "/",
   "name": "Afterscroll: Instagram Wrapped",
   "short_name": "Afterscroll",
-  "start_url": "/",
+  "description": "Your Instagram year as a story, made from your own data export. Nothing is uploaded.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#f3efe6",
   "theme_color": "#ff4a1c",

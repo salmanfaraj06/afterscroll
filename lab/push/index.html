@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3efe6" />
+    <title>App and notifications test | Afterscroll</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body class="guide-body">
+    <div class="landing guide">
+      <header class="l-top g-top">
+        <a class="wordmark" href="/" aria-label="Afterscroll home"><svg class="as-mark" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="104" cy="92" r="56" fill="none" stroke="currentColor" stroke-width="30"/><g transform="translate(76 140.5) rotate(0)"><g stroke="var(--mark-gap, #f3efe6)" stroke-width="20" stroke-linejoin="round"><path d="M-5.35 -4.91L-25.83 24.21L-17.81 22.81L-16.41 30.83L4.07 1.71Z M-4.07 1.71L16.41 30.83L17.81 22.81L25.83 24.21L5.35 -4.91Z" fill="var(--mark-gap, #f3efe6)"/><path d="M0 -6.4C-10.24 -31.36 -36.48 -28.8 -35.2 -1.92C-34.24 19.84 -12.16 16.64 0 6.4Z M0 -6.4C10.24 -31.36 36.48 -28.8 35.2 -1.92C34.24 19.84 12.16 16.64 0 6.4Z" fill="var(--mark-gap, #f3efe6)"/><rect x="-9.28" y="-11.52" width="18.56" height="23.04" rx="5.44" fill="var(--mark-gap, #f3efe6)"/></g><path d="M-5.35 -4.91L-25.83 24.21L-17.81 22.81L-16.41 30.83L4.07 1.71Z M-4.07 1.71L16.41 30.83L17.81 22.81L25.83 24.21L5.35 -4.91Z" fill="var(--mark-bow, currentColor)"/><path d="M0 -6.4C-10.24 -31.36 -36.48 -28.8 -35.2 -1.92C-34.24 19.84 -12.16 16.64 0 6.4Z M0 -6.4C10.24 -31.36 36.48 -28.8 35.2 -1.92C34.24 19.84 12.16 16.64 0 6.4Z" fill="var(--mark-bow, currentColor)"/><path d="M-13.44 -4.48C-17.92 -16 -27.52 -14.72 -26.88 -2.56C-26.24 6.4 -18.56 5.76 -13.44 -4.48Z M13.44 -4.48C17.92 -16 27.52 -14.72 26.88 -2.56C26.24 6.4 18.56 5.76 13.44 -4.48Z" fill="var(--mark-gap, #f3efe6)"/><rect x="-9.28" y="-11.52" width="18.56" height="23.04" rx="5.44" fill="var(--mark-bow, currentColor)"/></g></svg>Afterscroll</a>
+        <div class="l-top-act">
+          <a class="l-chip hot" href="/#start"><span>Get my <span class="g-wide">Instagram </span>Wrapped</span></a>
+        </div>
+      </header>
+
+      <main id="content" tabindex="-1">
+        <header class="g-hero">
+          <p class="g-kicker">Lab · not linked anywhere</p>
+          <h1 class="g-h1">App and notifications test</h1>
+          <p class="g-lede">Install Afterscroll as an app and try notifications, first from this page and then as a real push sent from your terminal.</p>
+        </header>
+
+        <article class="g-body lab">
+          <section aria-labelledby="stH">
+            <h2 id="stH">Status</h2>
+            <ul id="status"><li>Checking…</li></ul>
+          </section>
+
+          <section aria-labelledby="inH">
+            <h2 id="inH">1. Install it as an app</h2>
+            <p>Chrome and Edge show an install button here when the site can be installed. In Safari on iPhone, use Share → Add to Home Screen: on iPhone, notifications only work from the installed app.</p>
+            <p><button class="l-btn" id="install" hidden>Install Afterscroll</button> <span id="installNote"></span></p>
+          </section>
+
+          <section aria-labelledby="nH">
+            <h2 id="nH">2. A notification from this page</h2>
+            <p>Asks permission, then the service worker shows a notification straight away. No server is involved.</p>
+            <p><button class="l-btn" id="local">Show a test notification</button> <button class="l-btn ghost" id="later">Show one in 10 seconds</button></p>
+          </section>
+
+          <section aria-labelledby="pH">
+            <h2 id="pH">3. A real push from your terminal</h2>
+            <p>This subscribes the browser to push. The subscription (an address at the browser’s push service: Google for Chrome, Apple for Safari, Mozilla for Firefox) appears below. Nothing is sent anywhere by this page: you send the push yourself from the terminal.</p>
+            <p><button class="l-btn" id="sub">Subscribe to push</button> <button class="l-btn ghost" id="unsub">Unsubscribe</button></p>
+            <div class="g-callout" role="note" aria-labelledby="sH" id="subBox" hidden>
+              <h3 id="sH">Then run, in the afterscroll folder</h3>
+              <p><code>npm run push:send -- 'title' 'body' '/url'</code></p>
+              <p>The dev server saves the subscription to <code>.push/subscription.json</code> when you subscribe or reload this page, and the script reads it from there. Lock your screen or switch apps first to see it arrive like a real notification.</p>
+              <p><button class="l-btn ghost" id="copy">Copy subscription</button></p>
+              <pre id="subJson"></pre>
+            </div>
+          </section>
+
+          <section aria-labelledby="logH">
+            <h2 id="logH">Log</h2>
+            <pre id="log"></pre>
+          </section>
+        </article>
+      </main>
+    </div>
+    <script type="module" src="/src/lab-push.js"></script>
+  </body>
+</html>

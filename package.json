@@ -12,7 +12,9 @@
     "edge": "node scripts/edge.mjs",
     "audit": "node scripts/audit.mjs",
     "population": "node scripts/population.mjs",
-    "deploy": "npm run build && npx --yes wrangler pages deploy dist --project-name afterscroll --branch main"
+    "deploy": "npm run build && npx --yes wrangler pages deploy dist --project-name afterscroll --branch main",
+    "push:keys": "node scripts/push.mjs keys",
+    "push:send": "node scripts/push.mjs send"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
@@ -26,6 +28,7 @@
     "@modelcontextprotocol/sdk": "^1.32.3",
     "linkedom": "^0.18.15",
     "vite": "^6.0.5",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "license": "MIT",

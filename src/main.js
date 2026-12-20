@@ -11,6 +11,9 @@ import { demoYear } from './demo.js';
 import { CREDITS } from './credits.js';
 import { track } from './analytics.js';
 import { QUOTES } from './quotes.js';
+import { registerPWA } from './pwa.js';
+
+registerPWA();
 
 const $ = (id) => document.getElementById(id);
 const screens = { landing: $('landing'), work: $('work'), ready: $('ready'), player: $('player') };
