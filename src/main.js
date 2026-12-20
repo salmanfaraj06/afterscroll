@@ -9,13 +9,14 @@ import { derive, storyFor, fmt, esc } from './slides.js';
 import { play } from './player.js';
 import { demoYear } from './demo.js';
 import { CREDITS } from './credits.js';
-import { track } from './analytics.js';
+import { track, trackClicks } from './analytics.js';
 import { QUOTES } from './quotes.js';
 import { registerPWA } from './pwa.js';
 import { getAppStrip } from './getapp.js';
 import { notifyCard } from './notify.js';
 
 registerPWA();
+trackClicks();
 // Load the zip reader and the card-image saver as soon as the page is idle, not when a file is picked,
 // so everything after the first load works with the internet off (airplane mode included).
 addEventListener('load', () => {
