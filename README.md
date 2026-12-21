@@ -2,9 +2,13 @@
 
 **Try it: [afterscroll.fyi](https://afterscroll.fyi)**
 
+**No export yet? [See the demo year](https://afterscroll.fyi/?demo)** — a fictional year, nothing to upload.
+
 <a href="https://www.producthunt.com/products/afterscroll?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-afterscroll" target="_blank" rel="noopener noreferrer"><img alt="Afterscroll - Your Instagram Wrapped, built from your own data export | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1355100&amp;theme=light&amp;t=1796955410315"></a>
 
 **A free, private Instagram Wrapped: your Instagram year in review, rebuilt from your own data.** Instagram has no built-in Wrapped that counts your own activity for the year, so Afterscroll makes one from the data export Instagram lets every user download. Drop the export Instagram gives you and get a tap-through story: the hour you couldn't put the phone down, your number one chat, the emoji you sent most, the word you typed most, what the ad system thinks you are, and a poster to share.
+
+![Afterscroll — your Instagram Wrapped](public/og.png)
 
 Everything runs in your browser. The zip is never uploaded, there is no account and no AI, and the only server-side piece is an opt-in list of push addresses for app notifications (see [Notifications](#notifications)). Google Analytics counts page visits and a few product actions (export submitted, report viewed, card downloaded/shared, and the steps of making a video: opened, started, paused, cancelled, finished, saved, failed, with the card IDs picked, how long it took and how far it got); it receives no filenames, account details, message content, or report data. Fonts are bundled with the page.
 
